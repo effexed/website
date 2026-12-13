@@ -40,10 +40,15 @@
           </span>
           <span class="editing" id="editBox" hidden>
             <button class="button small" type="button" id="saveBtn">Save</button>
+            <button class="mini" type="button" id="mailBtn">Email me my progress</button>
             <label class="remember"><input type="checkbox" id="remember" /> Remember me on this device</label>
             <button class="mini" type="button" id="lockBtn">Lock</button>
           </span>
           <span class="msg" id="uMsg" role="status"></span>
+        </form>
+        <form class="addmail" id="addMail" hidden novalidate>
+          <label>No email on file yet. Add one to get your progress: <input id="mEmail" type="email" maxlength="100" autocomplete="email" inputmode="email" /></label>
+          <button class="button small" type="submit">Save email and send</button>
         </form>
 
         <h2 class="testament">Old Testament <span id="otCount"></span></h2>
@@ -69,7 +74,7 @@
     .then((r) => r.json().catch(() => ({ error: "Something went wrong." })));
   const saved = () => { try { return JSON.parse(localStorage.getItem("bbb-reader") || "null"); } catch (e) { return null; } };
   const save = (v) => { try { v ? localStorage.setItem("bbb-reader", JSON.stringify(v)) : localStorage.removeItem("bbb-reader"); } catch (e) {} };
-  const errText = (e) => ({ "wrong pin": "That PIN didn't match.", "locked": "Too many tries. Please wait 15 minutes.", "taken": "That name is already in use. Try adding a last initial.", "Not set up yet": "Reading records aren't switched on yet." }[e] || e || "Something went wrong.");
+  const errText = (e) => ({ "wrong pin": "That PIN didn't match.", "locked": "Too many tries. Please wait 15 minutes.", "taken": "That name is already in use. Try adding a last initial.", "Not set up yet": "Reading records aren't switched on yet.", "wait": "We just sent one. Please wait 10 minutes before sending another.", "no email": "No email on file yet." }[e] || e || "Something went wrong.");
 
   // One box per book, like a sticker chart
   function buildGrid() {
@@ -96,6 +101,7 @@
     $("rBar").style.width = (n / 66 * 100).toFixed(1) + "%";
   }
   function setEditing(on) {
+    $("addMail").hidden = true;
     $("unlockBox").hidden = on; $("editBox").hidden = !on;
     $("lockText").textContent = on ? `Checking off books as ${cur}.` : "View only. Enter the PIN to check off books.";
     paint();
@@ -174,6 +180,24 @@
       setTimeout(() => { b.textContent = "Save"; b.disabled = false; }, 2500);
     });
   };
+  const mailMe = () => {
+    const b = $("mailBtn"); b.disabled = true; $("uMsg").textContent = "Sending…";
+    api({ action: "emailme", name: cur, pin }).then((r) => {
+      b.disabled = false;
+      if (r.error === "no email") { $("uMsg").textContent = ""; $("addMail").hidden = false; $("mEmail").focus(); return; }
+      $("uMsg").textContent = r.error ? errText(r.error) : "Sent! Check your email in a minute or two.";
+    });
+  };
+  $("mailBtn").onclick = mailMe;
+  $("addMail").onsubmit = (ev) => {
+    ev.preventDefault();
+    const email = $("mEmail").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("uMsg").textContent = "That email doesn't look right."; return; }
+    api({ action: "setemail", name: cur, pin, email }).then((r) => {
+      if (r.error) { $("uMsg").textContent = errText(r.error); return; }
+      $("addMail").hidden = true; $("mEmail").value = ""; mailMe();
+    });
+  };
   $("lockBtn").onclick = () => { pin = ""; save(null); $("remember").checked = false; setEditing(false); };
   $("remember").onchange = () => save($("remember").checked ? { name: cur, pin } : null);
 
@@ -202,6 +226,9 @@
   .joinbox h3 { margin-top: 0; }
   .joinbox label { display: flex; flex-direction: column; gap: 6px; color: var(--text); font-size: 0.95rem; margin-bottom: 12px; max-width: 320px; }
   .joinbox input[type=email] { font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); padding: 9px 12px; min-height: 44px; }
+  .addmail { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: -6px 0 18px; }
+  .addmail label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 0.9rem; }
+  .addmail input { font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); padding: 9px 12px; min-height: 44px; min-width: 260px; }
   .email-note { color: var(--muted); font-size: 0.85rem; margin: -6px 0 12px; max-width: 46ch; }
   .pins { display: flex; gap: 14px; flex-wrap: wrap; }
   .pins label { width: 150px; }

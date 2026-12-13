@@ -10,6 +10,7 @@ function readersSheet() {
     s.setFrozenRows(1);
   }
   if (!s.getRange(1, 6).getValue()) s.getRange(1, 6).setValue("Email for updates").setFontWeight("bold");
+  if (!s.getRange(1, 7).getValue()) s.getRange(1, 7).setValue("Last self-sent email").setFontWeight("bold");
   return s;
 }
 function findReader(s, name) {
@@ -72,6 +73,24 @@ function progress(d) {
     if (bad) return bad;
 
     if (d.action === "auth") return { ok: true };
+
+    if (d.action === "setemail") {
+      s.getRange(r.row, 6).setValue(safe(String(d.email || "")));
+      return { ok: true };
+    }
+
+    if (d.action === "emailme") {
+      const email = String(r.v[5] || "").trim();
+      if (!email) return { error: "no email" };
+      const last = r.v[6] ? new Date(r.v[6]) : null;
+      if (last && new Date() - last < 10 * 60000) return { error: "wait" };
+      const t = ss.getSheetByName(tabName(r.v[0]));
+      const v = t ? t.getRange(2, 3, 66, 1).getValues() : [];
+      const done = v.map((x, i) => (x[0] ? i : -1)).filter((i) => i >= 0);
+      sendSummary({ name: r.v[0], email: email, done: done }, email);
+      s.getRange(r.row, 7).setValue(new Date());
+      return { ok: true };
+    }
 
     if (d.action === "set") {
       const t = ss.getSheetByName(tabName(r.v[0]));
