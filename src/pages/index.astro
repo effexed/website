@@ -33,6 +33,31 @@ const year = new Date().getFullYear();
         <h1>{title}</h1>
         <div class="rule"><span></span></div>
         <p class="lead">{tagline}</p>
+
+        <!-- Today's reading and prayer (data in public/plan.json) -->
+        <div class="today" id="today" aria-live="polite">
+          <div class="today-head">
+            <button class="nav-btn" id="tPrev" aria-label="Previous day">‹</button>
+            <div class="today-date"><span id="tLabel">Today</span> <span id="tDate"></span><span class="today-day" id="tDay"></span></div>
+            <button class="nav-btn" id="tNext" aria-label="Next day">›</button>
+            <button class="today-btn" id="tToday" hidden>Back to today</button>
+          </div>
+          <div class="today-grid">
+            <div class="today-read">
+              <div class="t-label">Read</div>
+              <a class="t-reading" id="tReading" target="_blank" rel="noopener"></a>
+              <div class="t-verse"><span id="tRef"></span><span class="t-theme" id="tTheme"></span></div>
+              <p class="t-sum" id="tSum"></p>
+              <div class="t-extra" id="tExtra"></div>
+            </div>
+            <div class="today-pray">
+              <div class="t-label">Pray for</div>
+              <div class="t-places" id="tPlaces"></div>
+              <a class="t-ow" id="tOw" target="_blank" rel="noopener">Today's prayer profile on Operation World ↗</a>
+            </div>
+          </div>
+        </div>
+
         <a class="button" href="#copy">Get a copy</a>
       </section>
 
@@ -84,6 +109,78 @@ const year = new Date().getFullYear();
   </body>
 </html>
 
+<script is:inline>
+{
+  const $ = (id) => document.getElementById(id);
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const BOOKS={"gen":"Genesis","ex":"Exodus","exod":"Exodus","lev":"Leviticus","num":"Numbers","deut":"Deuteronomy","duet":"Deuteronomy","josh":"Joshua","judg":"Judges","ruth":"Ruth","sam":"Samuel","kings":"Kings","chro":"Chronicles","ezra":"Ezra","neh":"Nehemiah","esth":"Esther","job":"Job","psal":"Psalm","psalm":"Psalm","psalms":"Psalm","prov":"Proverbs","ecc":"Ecclesiastes","son":"Song of Songs","isa":"Isaiah","jer":"Jeremiah","lam":"Lamentations","eze":"Ezekiel","dan":"Daniel","hos":"Hosea","joel":"Joel","amos":"Amos","jonah":"Jonah","micah":"Micah","nahum":"Nahum","hab":"Habakkuk","zeph":"Zephaniah","hag":"Haggai","zech":"Zechariah","zechariah":"Zechariah","mal":"Malachi","matt":"Matthew","mark":"Mark","luke":"Luke","john":"John","acts":"Acts","romans":"Romans","corinthians":"Corinthians","corinthains":"Corinthians","galatians":"Galatians","ephesians":"Ephesians","philippians":"Philippians","colossians":"Colossians","thessalonians":"Thessalonians","timothy":"Timothy","titus":"Titus","hebrews":"Hebrews","james":"James"};
+  const normRef = (ref) => { const m = ref.match(/^\s*([123])?\s*([A-Za-z]+)\.?\s*(.*)$/); if (!m) return ref; const b = BOOKS[m[2].toLowerCase()] || m[2]; return (m[1] ? m[1] + " " : "") + b + " " + m[3].replace(/\s+/g, "").replace(/-/g, "–"); };
+  const esv = (q) => "https://www.esv.org/" + encodeURIComponent(q.replace(/–/g, "-").replace(/\s*;\s*/g, ";").trim()).replace(/%20/g, "+").replace(/%3A/gi, ":").replace(/%3B/gi, ";") + "/";
+  const title = (s) => s.replace(/\b([a-z])/g, (c) => c.toUpperCase());
+  const pad = (n) => String(n).padStart(2, "0");
+  const planDay = (m, d) => Math.round((Date.UTC(2025, m, d) - Date.UTC(2025, 0, 1)) / 864e5) + 1;
+  const GLOBE = '<svg viewBox="0 0 40 30" aria-hidden="true"><rect width="40" height="30" fill="#33373c"/><circle cx="20" cy="15" r="10" fill="none" stroke="#f2c94c" stroke-width="1.6"/><ellipse cx="20" cy="15" rx="4.5" ry="10" fill="none" stroke="#f2c94c" stroke-width="1.2"/><path d="M10 15h20M12 9.5h16M12 20.5h16" stroke="#f2c94c" stroke-width="1.2"/></svg>';
+  const flag = (code, name) => code
+    ? `<img src="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/${code}.svg" alt="Flag of ${name}" width="64" height="48" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:window.__globe}))">`
+    : GLOBE;
+  window.__globe = GLOBE;
+
+  let plan = null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let cur = new Date(today);
+
+  function show() {
+    const m = cur.getMonth(), d = cur.getDate(), leap = m === 1 && d === 29;
+    const isToday = cur.getTime() === today.getTime();
+    $("tLabel").textContent = isToday ? "Today" : cur.toLocaleDateString(undefined, { weekday: "long" });
+    $("tDate").textContent = `· ${MONTHS[m]} ${d}`;
+    $("tToday").hidden = isToday;
+    $("tOw").href = `https://operationworld.org/prayer-calendar/${pad(m + 1)}-${pad(d)}`;
+    if (!plan) return;
+    if (leap) {
+      $("tDay").textContent = "";
+      $("tReading").textContent = "No reading today";
+      $("tReading").removeAttribute("href");
+      $("tRef").textContent = ""; $("tTheme").textContent = ""; $("tExtra").textContent = "";
+      $("tSum").textContent = "There is no reading for February 29. The plan picks up on March 1.";
+      $("tPlaces").innerHTML = "";
+      return;
+    }
+    const pd = planDay(m, d), e = plan[pd - 1];
+    $("tDay").textContent = ` · Day ${pd} of 365`;
+    const book = title(e.b);
+    $("tReading").textContent = e.c ? `${book} ${e.c.replace(/-/g, "–")}` : book.replace(/\//g, " · ");
+    $("tReading").href = esv(e.c ? `${book} ${e.c}` : book.replace(/\//g, ";"));
+    $("tRef").textContent = e.r ? normRef(title(e.r)) : "";
+    $("tTheme").textContent = e.t || "";
+    $("tTheme").hidden = !e.t;
+    $("tSum").textContent = e.s ? `“${e.s}”` : "";
+    $("tExtra").textContent = e.x.length ? "Also: " + e.x.map((r) => normRef(title(r))).join(", ") : "";
+    const places = $("tPlaces");
+    places.innerHTML = "";
+    for (const [name, code] of e.p) {
+      const row = document.createElement("div");
+      row.className = "t-place";
+      row.innerHTML = `<span class="t-flag">${flag(code, name.replace(/"/g, ""))}</span>`;
+      const label = document.createElement("span");
+      label.className = "t-name";
+      label.textContent = name;
+      row.appendChild(label);
+      places.appendChild(row);
+    }
+  }
+  const step = (n) => { cur.setDate(cur.getDate() + n); show(); };
+  $("tPrev").onclick = () => step(-1);
+  $("tNext").onclick = () => step(1);
+  $("tToday").onclick = () => { cur = new Date(today); show(); };
+  show();
+  fetch("/plan.json").then((r) => r.json()).then((p) => { plan = p; show(); }).catch(() => {
+    $("tSum").textContent = "Today's reading could not be loaded. Please refresh the page.";
+  });
+}
+</script>
+
 <style is:global>
   :root {
     --bg: #1e2023;        /* charcoal background */
@@ -126,10 +223,11 @@ const year = new Date().getFullYear();
   }
   .brand-block { width: 14px; height: 14px; background: var(--yellow); }
   nav { display: flex; gap: 22px; }
-  nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; white-space: nowrap; }
+  .brand { white-space: nowrap; }
   nav a:hover { color: var(--yellow); }
 
-  .hero { padding-top: 90px; padding-bottom: 80px; }
+  .hero { padding-top: 70px; padding-bottom: 70px; }
   .eyebrow {
     margin: 0; color: var(--yellow); font-size: 0.95rem; font-weight: 600;
   }
@@ -175,9 +273,54 @@ const year = new Date().getFullYear();
   .footer { padding-bottom: 40px; }
   .footer p { color: var(--muted); font-size: 0.9rem; }
 
+
+  /* Today's reading and prayer */
+  .today {
+    margin: 0 0 34px; background: var(--panel);
+    border: 1px solid var(--line); border-top: 4px solid var(--yellow);
+  }
+  .today-head {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 16px; border-bottom: 1px solid var(--line);
+  }
+  .today-date { flex: 1; font-family: Georgia, serif; font-size: 1.15rem; min-width: 0; }
+  #tLabel { color: var(--yellow); }
+  .today-day { color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.85rem; }
+  .nav-btn, .today-btn {
+    background: transparent; color: var(--text); border: 1px solid var(--line);
+    font: inherit; cursor: pointer; min-width: 40px; min-height: 40px;
+  }
+  .nav-btn { font-size: 1.3rem; line-height: 1; }
+  .today-btn { font-size: 0.85rem; padding: 0 12px; color: var(--yellow); }
+  .nav-btn:hover, .today-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+  .nav-btn:focus-visible, .today-btn:focus-visible, .t-ow:focus-visible, .t-reading:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .today-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .today-read, .today-pray { padding: 18px 20px 20px; min-width: 0; }
+  .today-pray { border-left: 1px solid var(--line); }
+  .t-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+  .t-reading { color: var(--text); font-family: Georgia, serif; font-size: 1.6rem; text-decoration: none; border-bottom: 2px solid var(--yellow); }
+  .t-reading:hover { color: var(--yellow); }
+  .t-verse { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
+  .t-theme { background: var(--yellow); color: #1e2023; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; }
+  .t-sum { font-family: Georgia, serif; font-style: italic; font-size: 1.15rem; color: var(--text); margin: 6px 0 0; }
+  .t-extra { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+  .t-places { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .t-place { display: flex; align-items: center; gap: 12px; }
+  .t-flag { flex: none; width: 64px; height: 48px; border: 1px solid var(--line); background: #33373c; display: block; overflow: hidden; }
+  .t-flag img, .t-flag svg, .t-flag span, .t-flag span svg { display: block; width: 64px; height: 48px; object-fit: cover; }
+  .t-name { font-family: Georgia, serif; font-size: 1.15rem; line-height: 1.25; }
+  .t-ow { color: var(--yellow); font-size: 0.92rem; text-decoration: none; font-weight: 600; }
+  .t-ow:hover { text-decoration: underline; }
+  @media (max-width: 640px) {
+    .today-grid { grid-template-columns: 1fr; }
+    .today-pray { border-left: 0; border-top: 1px solid var(--line); }
+  }
+
   @media (max-width: 560px) {
     body { font-size: 17px; }
-    nav { gap: 14px; }
+    nav { gap: 12px; }
+    nav a { font-size: 0.85rem; }
+    .topbar { gap: 12px; }
     .hero { padding-top: 60px; }
   }
 </style>
