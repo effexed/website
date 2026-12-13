@@ -93,3 +93,48 @@ function sendSummary(r, to, isTest) {
     replyTo: REPLY_TO,
   });
 }
+
+// ---------- "Book by Book" menu in the Google Sheet ----------
+// Adds a menu next to Help when the sheet is opened (reload the sheet after saving).
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu("Book by Book")
+    .addItem("Send progress emails now", "sendNowWithConfirm")
+    .addItem("Send me a test email", "sendTestToMe")
+    .addSeparator()
+    .addItem("Delete a reader…", "deleteReaderPrompt")
+    .addToUi();
+}
+
+function sendNowWithConfirm() {
+  const ui = SpreadsheetApp.getUi();
+  const list = readersWithEmail();
+  if (!list.length) { ui.alert("No readers have an email address yet."); return; }
+  const ok = ui.alert("Send progress emails now?", "This sends a progress summary to " + list.length + " reader(s): " + list.map((r) => r.name).join(", ") + ".", ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  let sent = 0;
+  list.forEach((r) => { try { sendSummary(r, r.email); sent++; } catch (e) { Logger.log(e); } });
+  ui.alert("Sent " + sent + " of " + list.length + " emails.");
+}
+
+function deleteReaderPrompt() {
+  const ui = SpreadsheetApp.getUi();
+  const res = ui.prompt("Delete a reader", "Type the reader's name exactly as it appears in the Readers tab:", ui.ButtonSet.OK_CANCEL);
+  if (res.getSelectedButton() !== ui.Button.OK) return;
+  const name = res.getResponseText().trim();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const s = ss.getSheetByName("Readers");
+  const vals = s ? s.getDataRange().getValues() : [];
+  const i = vals.findIndex((row, k) => k > 0 && String(row[0]).toLowerCase() === name.toLowerCase());
+  if (i < 1) { ui.alert('No reader named "' + name + '" was found.'); return; }
+  const real = String(vals[i][0]);
+  const ok = ui.alert("Delete " + real + "?", "This removes " + real + " from the website and deletes their reading record. It can't be undone.", ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    s.deleteRow(i + 1);
+    const t = ss.getSheetByName("Reader – " + real);
+    if (t) ss.deleteSheet(t);
+  } finally { lock.releaseLock(); }
+  ui.alert(real + " was deleted.");
+}
