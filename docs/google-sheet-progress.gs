@@ -5,10 +5,11 @@ function readersSheet() {
   let s = ss.getSheetByName("Readers");
   if (!s) {
     s = ss.insertSheet("Readers");
-    s.appendRow(["Name", "PIN (scrambled)", "Joined", "Failed tries", "Locked until"]);
-    s.getRange(1, 1, 1, 5).setFontWeight("bold");
+    s.appendRow(["Name", "PIN (scrambled)", "Joined", "Failed tries", "Locked until", "Email for updates"]);
+    s.getRange(1, 1, 1, 6).setFontWeight("bold");
     s.setFrozenRows(1);
   }
+  if (!s.getRange(1, 6).getValue()) s.getRange(1, 6).setValue("Email for updates").setFontWeight("bold");
   return s;
 }
 function findReader(s, name) {
@@ -55,7 +56,7 @@ function progress(d) {
 
     if (d.action === "join") {
       if (r) return { error: "taken" };
-      s.appendRow([safe(name), hash(name, String(d.pin)), new Date(), 0, ""]);
+      s.appendRow([safe(name), hash(name, String(d.pin)), new Date(), 0, "", safe(String(d.email || ""))]);
       const t = ss.insertSheet(tabName(name));
       const rows = [["#", "Book (dates)", "Read", "Checked on"]];
       const plan = Array.isArray(d.plan) ? d.plan : [];

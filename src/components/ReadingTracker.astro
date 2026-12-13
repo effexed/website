@@ -15,6 +15,8 @@
           <label>Choose a 4-digit PIN <input id="jPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" /></label>
           <label>Type it again <input id="jPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" /></label>
         </div>
+        <label>Email (optional) <input id="jEmail" type="email" maxlength="100" autocomplete="email" inputmode="email" /></label>
+        <p class="email-note">Provide your email to get updates. It's never shown on the website; only the site owner can see it.</p>
         <label class="hp" aria-hidden="true">Website <input id="jSite" tabindex="-1" autocomplete="off" /></label>
         <div class="row">
           <button class="button" type="submit" id="jGo">Start</button>
@@ -147,11 +149,13 @@
     if (!/^[A-Za-z][A-Za-z .'-]{0,29}$/.test(name)) { m.textContent = "Please use letters only for the name."; return; }
     if (!/^\d{4}$/.test(p)) { m.textContent = "The PIN must be 4 numbers."; return; }
     if (p !== p2) { m.textContent = "The two PINs don't match."; return; }
+    const email = $("jEmail").value.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m.textContent = "That email doesn't look right. You can also leave it blank."; return; }
     $("jGo").disabled = true; m.textContent = "Creating your record…";
-    api({ action: "join", name, pin: p, website: $("jSite").value, plan: BOOKS.map(([nm, a, b]) => `${nm} (${range(a, b)})`) }).then((r) => {
+    api({ action: "join", name, pin: p, email, website: $("jSite").value, plan: BOOKS.map(([nm, a, b]) => `${nm} (${range(a, b)})`) }).then((r) => {
       $("jGo").disabled = false;
       if (r.error) { m.textContent = errText(r.error); return; }
-      m.textContent = ""; $("joinBox").hidden = true; $("jPin").value = ""; $("jPin2").value = "";
+      m.textContent = ""; $("joinBox").hidden = true; $("jPin").value = ""; $("jPin2").value = ""; $("jEmail").value = "";
       names.push(r.name); names.sort((a, b) => a.localeCompare(b)); fillNames(r.name);
       cur = r.name; pin = p; done = new Set();
       $("record").hidden = false; $("rName").textContent = r.name;
@@ -187,6 +191,8 @@
   .joinbox { padding: 20px 22px; margin-bottom: 24px; border-left-color: var(--yellow); }
   .joinbox h3 { margin-top: 0; }
   .joinbox label { display: flex; flex-direction: column; gap: 6px; color: var(--text); font-size: 0.95rem; margin-bottom: 12px; max-width: 320px; }
+  .joinbox input[type=email] { font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); padding: 9px 12px; min-height: 44px; }
+  .email-note { color: var(--muted); font-size: 0.85rem; margin: -6px 0 12px; max-width: 46ch; }
   .pins { display: flex; gap: 14px; flex-wrap: wrap; }
   .pins label { width: 150px; }
   .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

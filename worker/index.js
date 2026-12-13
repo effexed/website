@@ -109,6 +109,9 @@ async function progressApi(request, env) {
   if (action === "join") {
     if (b.website) return json({ error: "Bad data" }, 400);
     body.plan = Array.isArray(b.plan) ? b.plan.slice(0, 365).map((x) => String(x).slice(0, 40)) : [];
+    const email = String(b.email || "").trim().slice(0, 100);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "That email doesn't look right." }, 400);
+    body.email = email;
   }
   if (action === "set") {
     const days = (Array.isArray(b.days) ? b.days : [b.day]).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 365).slice(0, 31);
