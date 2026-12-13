@@ -15,8 +15,8 @@
           <label>Choose a 4-digit PIN <input id="jPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" /></label>
           <label>Type it again <input id="jPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" /></label>
         </div>
-        <label>Email (optional) <input id="jEmail" type="email" maxlength="100" autocomplete="email" inputmode="email" /></label>
-        <p class="email-note">Provide your email to get updates. It's never shown on the website; only the site owner can see it.</p>
+        <label>Email <input id="jEmail" type="email" maxlength="100" autocomplete="email" inputmode="email" /></label>
+        <p class="email-note">Please include your email address. While it's optional, this will provide you with progress updates throughout the year. It's never shown on the website.</p>
         <label class="hp" aria-hidden="true">Website <input id="jSite" tabindex="-1" autocomplete="off" /></label>
         <div class="row">
           <button class="button" type="submit" id="jGo">Start</button>
@@ -39,6 +39,7 @@
             <button class="mini" type="submit" id="uGo">Unlock</button>
           </span>
           <span class="editing" id="editBox" hidden>
+            <button class="button small" type="button" id="saveBtn">Save</button>
             <label class="remember"><input type="checkbox" id="remember" /> Remember me on this device</label>
             <button class="mini" type="button" id="lockBtn">Lock</button>
           </span>
@@ -164,6 +165,15 @@
     });
   };
   $("lockBar").onsubmit = (ev) => { ev.preventDefault(); const p = $("uPin").value; if (!/^\d{4}$/.test(p)) { $("uMsg").textContent = "The PIN is 4 numbers."; return; } unlock(p); };
+  // Checkmarks save automatically; this button waits for any pending saves and confirms.
+  $("saveBtn").onclick = () => {
+    const b = $("saveBtn");
+    b.disabled = true; b.textContent = "Saving…";
+    queue.then(() => {
+      b.textContent = $("uMsg").textContent.startsWith("Not saved") ? "Try again" : "Saved ✓";
+      setTimeout(() => { b.textContent = "Save"; b.disabled = false; }, 2500);
+    });
+  };
   $("lockBtn").onclick = () => { pin = ""; save(null); $("remember").checked = false; setEditing(false); };
   $("remember").onchange = () => save($("remember").checked ? { name: cur, pin } : null);
 
