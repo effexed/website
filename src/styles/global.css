@@ -201,3 +201,4 @@
 .page h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
 .page p { color: var(--muted); max-width: 62ch; }
 nav a.current { color: var(--yellow); }
+.hint-line { color: var(--muted); font-size: 0.92rem; margin: -14px 0 18px; }

@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import ReadingTracker from "../components/ReadingTracker.astro";
 ---
 
 <html lang="en">
@@ -9,17 +10,19 @@ import Footer from "../components/Footer.astro";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>$100 Challenge · Book by Book</title>
-    <meta name="description" content="The Book by Book $100 Challenge." />
+    <meta name="description" content="For those who have committed to reading the Bible in a year: record your progress here." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
     <div class="edge" aria-hidden="true"></div>
     <Header current="challenge" />
-    <main>
-      <section class="wrap page">
+    <main class="wrap page reading">
+      <section>
         <h1>$100 Challenge</h1>
         <div class="rule"><span></span></div>
-        <p class="lead">Details coming soon.</p>
+        <p class="lead small">For those who have committed to reading the Bible in a Year, record your progress here.</p>
+        <p class="hint-line">Pick your name, or click “I'm new” to start. You'll need your 4-digit PIN to check off books. Names are visible to everyone, so a first name or nickname works best.</p>
+        <ReadingTracker />
       </section>
     </main>
     <Footer />
