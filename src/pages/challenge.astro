@@ -1,0 +1,27 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>$100 Challenge · Book by Book</title>
+    <meta name="description" content="The Book by Book $100 Challenge." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div class="edge" aria-hidden="true"></div>
+    <Header current="challenge" />
+    <main>
+      <section class="wrap page">
+        <h1>$100 Challenge</h1>
+        <div class="rule"><span></span></div>
+        <p class="lead">Details coming soon.</p>
+      </section>
+    </main>
+    <Footer />
+  </body>
+</html>

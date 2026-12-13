@@ -4,6 +4,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/verse") return verse(url, env, ctx);
+    if (url.pathname === "/api/feedback") return feedback(request, env);
     return env.ASSETS.fetch(request);
   },
 };
@@ -48,4 +49,40 @@ function json(obj, status, extra = {}) {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", ...extra },
   });
+}
+
+// Receives a visitor's verse ranking and adds it as a row in your Google Sheet.
+// Needs two secrets in Cloudflare: SHEET_URL (the Apps Script web app URL) and SHEET_TOKEN.
+async function feedback(request, env) {
+  if (request.method !== "POST") return json({ error: "Use POST" }, 405);
+  if (!env.SHEET_URL || !env.SHEET_TOKEN) return json({ error: "Not set up yet" }, 503);
+  let b;
+  try { b = await request.json(); } catch { return json({ error: "Bad data" }, 400); }
+  if (b.website) return json({ ok: true }); // hidden field only bots fill in
+  if (!(b.elapsed > 3000)) return json({ error: "Too fast" }, 400);
+  const clip = (v, n) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const day = Number(b.day);
+  if (!Number.isInteger(day) || day < 1 || day > 365) return json({ error: "Bad day" }, 400);
+  const ranked = Array.isArray(b.ranked) ? b.ranked.slice(0, 12).map((r) => clip(r, 40)).filter(Boolean) : [];
+  const row = {
+    token: env.SHEET_TOKEN,
+    day,
+    date: clip(b.date, 20),
+    reading: clip(b.reading, 60),
+    verseOfDay: clip(b.verseOfDay, 40),
+    ranked: ranked.join("  >  "),
+    count: ranked.length,
+    why: clip(b.why, 2000),
+    other: clip(b.other, 2000),
+    name: clip(b.name, 80),
+  };
+  if (!row.ranked && !row.why && !row.other) return json({ error: "Empty" }, 400);
+  const r = await fetch(env.SHEET_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(row),
+    redirect: "follow",
+  });
+  if (!r.ok) return json({ error: "Could not save" }, 502);
+  return json({ ok: true });
 }
