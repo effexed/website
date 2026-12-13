@@ -1,0 +1,184 @@
+---
+// Book by Book — home page
+// Edit the text below to change what appears on the site.
+const title = "Book by Book";
+const tagline = "A daily Bible reading companion, one book at a time.";
+const contactEmail = "you@example.com"; // ← change to your email
+const year = new Date().getFullYear();
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={tagline} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <!-- Yellow strip down the left edge, like the date sidebar in the book -->
+    <div class="edge" aria-hidden="true"></div>
+
+    <header class="wrap topbar">
+      <a href="#" class="brand"><span class="brand-block"></span>{title}</a>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#inside">Inside</a>
+        <a href="#copy">Get a copy</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="wrap hero">
+        <p class="eyebrow">Daily Bible reading</p>
+        <h1>{title}</h1>
+        <div class="rule"><span></span></div>
+        <p class="lead">{tagline}</p>
+        <a class="button" href="#copy">Get a copy</a>
+      </section>
+
+      <section id="about" class="wrap panel">
+        <h2><span class="tick"></span>About the book</h2>
+        <p>
+          Book by Book walks through Scripture a little each day. Every page
+          has a title and a dated sidebar, so you always know where you are and
+          what comes next.
+        </p>
+        <p>
+          It's a simple, printed book you can hold in your hands, made to sit
+          beside your Bible and help a daily reading habit stick.
+        </p>
+      </section>
+
+      <section id="inside" class="wrap">
+        <h2><span class="tick"></span>What's inside</h2>
+        <div class="cards">
+          <article class="card">
+            <div class="card-mark"></div>
+            <h3>Daily readings</h3>
+            <p>A clear reading for each day, organized book by book.</p>
+          </article>
+          <article class="card">
+            <div class="card-mark"></div>
+            <h3>Date sidebar</h3>
+            <p>Each page has a date along the side to track your progress.</p>
+          </article>
+          <article class="card">
+            <div class="card-mark"></div>
+            <h3>Handmade format</h3>
+            <p>A compact 5.5 × 8.5 inch book, folded and bound by hand.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="copy" class="wrap panel callout">
+        <h2><span class="tick"></span>Get a copy</h2>
+        <p>Interested in a copy for yourself, your family or your group?</p>
+        <a class="button" href={`mailto:${contactEmail}`}>Email me</a>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <div class="rule thin"><span></span></div>
+      <p>© {year} {title}</p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #1e2023;        /* charcoal background */
+    --panel: #282b2f;     /* slightly lighter panels */
+    --line: #4a4f56;      /* gray lines */
+    --text: #e6e8eb;      /* main text */
+    --muted: #a9aeb5;     /* softer gray text */
+    --yellow: #f2c94c;    /* accent */
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 18px;
+    line-height: 1.65;
+    /* faint horizontal ruled lines, like notebook paper */
+    background-image: repeating-linear-gradient(
+      to bottom, transparent 0 47px, rgba(255,255,255,0.03) 47px 48px
+    );
+  }
+  .edge {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 10px;
+    background: var(--yellow);
+    box-shadow: 14px 0 0 -10px var(--line);
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 28px 0 44px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 22px; padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--text); text-decoration: none;
+    font-family: Georgia, "Times New Roman", serif; font-size: 1.2rem;
+  }
+  .brand-block { width: 14px; height: 14px; background: var(--yellow); }
+  nav { display: flex; gap: 22px; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+  nav a:hover { color: var(--yellow); }
+
+  .hero { padding-top: 90px; padding-bottom: 80px; }
+  .eyebrow {
+    margin: 0; color: var(--yellow); font-size: 0.95rem; font-weight: 600;
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; }
+  h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); line-height: 1.1; margin: 10px 0 18px; }
+  h2 { display: flex; align-items: center; gap: 12px; font-size: 1.7rem; margin: 0 0 14px; }
+  h3 { font-size: 1.2rem; margin: 6px 0 6px; }
+  .lead { font-size: 1.25rem; color: var(--muted); max-width: 34ch; margin: 18px 0 30px; }
+
+  /* gray line with a yellow block on the left */
+  .rule { position: relative; height: 2px; background: var(--line); max-width: 420px; }
+  .rule span { position: absolute; left: 0; top: -3px; width: 72px; height: 8px; background: var(--yellow); }
+  .rule.thin { max-width: none; height: 1px; }
+  .rule.thin span { top: -1px; width: 40px; height: 3px; }
+
+  .tick { width: 6px; height: 26px; background: var(--yellow); display: inline-block; }
+
+  .button {
+    display: inline-block; padding: 12px 22px;
+    background: var(--yellow); color: #1e2023; font-weight: 600;
+    text-decoration: none; border: 2px solid var(--yellow);
+  }
+  .button:hover { background: transparent; color: var(--yellow); }
+
+  section { margin-bottom: 70px; }
+  .panel {
+    background: var(--panel);
+    border-left: 4px solid var(--line);
+    padding-top: 34px; padding-bottom: 30px;
+  }
+  .panel p { color: var(--muted); max-width: 62ch; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-top: 4px solid var(--yellow); padding: 20px 20px 16px;
+  }
+  .card p { color: var(--muted); margin: 0; font-size: 0.98rem; }
+  .card-mark { width: 28px; height: 6px; background: var(--yellow); margin-bottom: 8px; }
+
+  .callout { border-left-color: var(--yellow); }
+
+  .footer { padding-bottom: 40px; }
+  .footer p { color: var(--muted); font-size: 0.9rem; }
+
+  @media (max-width: 560px) {
+    body { font-size: 17px; }
+    nav { gap: 14px; }
+    .hero { padding-top: 60px; }
+  }
+</style>

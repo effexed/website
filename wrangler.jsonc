@@ -1,0 +1,8 @@
+{
+  // Tells Cloudflare to serve the built site from the dist folder
+  "name": "book-by-book",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
