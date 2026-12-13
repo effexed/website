@@ -202,3 +202,13 @@
 .page p { color: var(--muted); max-width: 62ch; }
 nav a.current { color: var(--yellow); }
 .hint-line { color: var(--muted); font-size: 0.92rem; margin: -14px 0 18px; }
+
+/* "Track your reading" button in the Today box */
+.t-track {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 16px; padding: 9px 14px; min-height: 44px;
+  border: 1px solid var(--yellow); color: var(--text);
+  font-size: 0.92rem; font-weight: 600; text-decoration: none;
+}
+.t-track:hover { background: var(--yellow); color: #1e2023; }
+.t-track:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
