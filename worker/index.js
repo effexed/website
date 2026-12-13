@@ -5,6 +5,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/verse") return verse(url, env, ctx);
     if (url.pathname === "/api/feedback") return feedback(request, env);
+    if (url.pathname === "/api/progress") return progressApi(request, env);
     return env.ASSETS.fetch(request);
   },
 };
@@ -85,4 +86,44 @@ async function feedback(request, env) {
   });
   if (!r.ok) return json({ error: "Could not save" }, 502);
   return json({ ok: true });
+}
+
+// Reading progress: list readers, view a reader's days, join, check a PIN, mark days.
+async function progressApi(request, env) {
+  if (request.method !== "POST") return json({ error: "Use POST" }, 405);
+  if (!env.SHEET_URL || !env.SHEET_TOKEN) return json({ error: "Not set up yet" }, 503);
+  let b;
+  try { b = await request.json(); } catch { return json({ error: "Bad data" }, 400); }
+  const action = String(b.action || "");
+  if (!["list", "get", "join", "auth", "set"].includes(action)) return json({ error: "Bad action" }, 400);
+  const body = { token: env.SHEET_TOKEN, action };
+  if (action !== "list") {
+    const name = String(b.name || "").replace(/\s+/g, " ").trim();
+    if (!/^[A-Za-z][A-Za-z .'-]{0,29}$/.test(name)) return json({ error: "Please use a name with letters only (up to 30)." }, 400);
+    body.name = name;
+  }
+  if (["join", "auth", "set"].includes(action)) {
+    if (!/^\d{4}$/.test(String(b.pin || ""))) return json({ error: "PIN must be 4 digits." }, 400);
+    body.pin = String(b.pin);
+  }
+  if (action === "join") {
+    if (b.website) return json({ error: "Bad data" }, 400);
+    body.plan = Array.isArray(b.plan) ? b.plan.slice(0, 365).map((x) => String(x).slice(0, 40)) : [];
+  }
+  if (action === "set") {
+    const days = (Array.isArray(b.days) ? b.days : [b.day]).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 365).slice(0, 31);
+    if (!days.length) return json({ error: "Bad day" }, 400);
+    body.days = days;
+    body.done = !!b.done;
+  }
+  const r = await fetch(env.SHEET_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    redirect: "follow",
+  });
+  if (!r.ok) return json({ error: "Could not reach the sheet" }, 502);
+  let data;
+  try { data = await r.json(); } catch { return json({ error: "Sheet script needs updating" }, 502); }
+  return json(data, data.error ? 400 : 200);
 }

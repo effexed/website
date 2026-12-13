@@ -1,0 +1,246 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My reading · Book by Book</title>
+    <meta name="description" content="Keep track of the books you've read in the Book by Book reading plan." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div class="edge" aria-hidden="true"></div>
+    <Header current="reading" />
+    <main class="wrap page reading">
+      <h1>My reading</h1>
+      <div class="rule"><span></span></div>
+      <p class="lead small">
+        Pick your name to see your progress through the 66 books. To check off books, enter your 4-digit PIN.
+        Names are visible to everyone, so a first name or nickname works best.
+      </p>
+
+      <div class="who">
+        <label for="who" class="sr">Reader</label>
+        <select id="who"><option value="">Loading readers…</option></select>
+        <button class="mini" type="button" id="newBtn">I'm new</button>
+      </div>
+
+      <form class="panel joinbox" id="joinBox" hidden novalidate>
+        <h3>Start your reading record</h3>
+        <label>First name or nickname <input id="jName" maxlength="30" autocomplete="given-name" /></label>
+        <div class="pins">
+          <label>Choose a 4-digit PIN <input id="jPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" /></label>
+          <label>Type it again <input id="jPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" /></label>
+        </div>
+        <label class="hp" aria-hidden="true">Website <input id="jSite" tabindex="-1" autocomplete="off" /></label>
+        <div class="row">
+          <button class="button" type="submit" id="jGo">Start</button>
+          <button class="mini" type="button" id="jCancel">Cancel</button>
+          <span class="msg" id="jMsg" role="status"></span>
+        </div>
+      </form>
+
+      <section id="record" hidden>
+        <div class="summary">
+          <div class="who-name" id="rName"></div>
+          <div class="count" id="rCount"></div>
+          <div class="bar"><span id="rBar"></span></div>
+        </div>
+
+        <form class="lockbar" id="lockBar" novalidate>
+          <span class="lock-text" id="lockText">View only. Enter the PIN to check off books.</span>
+          <span class="unlock" id="unlockBox">
+            <input id="uPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" autocomplete="current-password" aria-label="PIN" />
+            <button class="mini" type="submit" id="uGo">Unlock</button>
+          </span>
+          <span class="editing" id="editBox" hidden>
+            <label class="remember"><input type="checkbox" id="remember" /> Remember me on this device</label>
+            <button class="mini" type="button" id="lockBtn">Lock</button>
+          </span>
+          <span class="msg" id="uMsg" role="status"></span>
+        </form>
+
+        <h2 class="testament">Old Testament <span id="otCount"></span></h2>
+        <div class="books" id="ot"></div>
+        <h2 class="testament">New Testament <span id="ntCount"></span></h2>
+        <div class="books" id="nt"></div>
+      </section>
+    </main>
+    <Footer />
+
+<script is:inline>
+{
+  const $ = (id) => document.getElementById(id);
+  const BOOKS = [["Genesis",1,16],["Exodus",17,29],["Leviticus",30,38],["Numbers",39,50],["Deuteronomy",51,61],["Joshua",62,69],["Judges",70,76],["Ruth",77,77],["1 Samuel",78,87],["2 Samuel",88,95],["1 Kings",96,102],["2 Kings",103,110],["1 Chronicles",111,119],["2 Chronicles",120,131],["Ezra",132,134],["Nehemiah",135,138],["Esther",139,141],["Job",142,151],["Psalms",152,188],["Proverbs",189,198],["Ecclesiastes",199,202],["Song of Songs",203,204],["Isaiah",205,226],["Jeremiah",227,243],["Lamentations",244,244],["Ezekiel",245,260],["Daniel",261,264],["Hosea",265,268],["Joel",269,269],["Amos",270,272],["Obadiah",272,272],["Jonah",273,273],["Micah",274,275],["Nahum",276,276],["Habakkuk",277,277],["Zephaniah",278,278],["Haggai",279,279],["Zechariah",280,283],["Malachi",284,284],["Matthew",285,293],["Mark",294,298],["Luke",299,306],["John",307,313],["Acts",314,322],["Romans",323,327],["1 Corinthians",328,332],["2 Corinthians",333,336],["Galatians",337,338],["Ephesians",339,340],["Philippians",341,341],["Colossians",342,342],["1 Thessalonians",343,343],["2 Thessalonians",344,344],["1 Timothy",345,346],["2 Timothy",347,347],["Titus",348,348],["Philemon",348,348],["Hebrews",349,352],["James",353,353],["1 Peter",354,354],["2 Peter",355,355],["1 John",356,356],["2 John",357,357],["3 John",357,357],["Jude",357,357],["Revelation",358,365]]; // [book, first plan day, last plan day]
+  const SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const dayDate = (pd) => { const d = new Date(2025, 0, pd); return SHORT[d.getMonth()] + " " + d.getDate(); };
+  const range = (a, b) => { if (a === b) return dayDate(a); const x = new Date(2025, 0, a), y = new Date(2025, 0, b); return x.getMonth() === y.getMonth() ? `${dayDate(a)}–${y.getDate()}` : `${dayDate(a)} – ${dayDate(b)}`; };
+  const now = new Date();
+  const todayPd = (now.getMonth() === 1 && now.getDate() === 29) ? 0
+    : Math.round((Date.UTC(2025, now.getMonth(), now.getDate()) - Date.UTC(2025, 0, 1)) / 864e5) + 1;
+  let names = [], cur = null, pin = "", done = new Set();
+
+  const api = (body) => fetch("/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then((r) => r.json().catch(() => ({ error: "Something went wrong." })));
+  const saved = () => { try { return JSON.parse(localStorage.getItem("bbb-reader") || "null"); } catch (e) { return null; } };
+  const save = (v) => { try { v ? localStorage.setItem("bbb-reader", JSON.stringify(v)) : localStorage.removeItem("bbb-reader"); } catch (e) {} };
+  const errText = (e) => ({ "wrong pin": "That PIN didn't match.", "locked": "Too many tries. Please wait 15 minutes.", "taken": "That name is already in use. Try adding a last initial.", "Not set up yet": "Reading records aren't switched on yet." }[e] || e || "Something went wrong.");
+
+  // One box per book, like a sticker chart
+  function buildGrid() {
+    ["ot", "nt"].forEach((id) => ($(id).innerHTML = ""));
+    BOOKS.forEach(([name, a, b], i) => {
+      const n = i + 1;
+      const lab = document.createElement("label");
+      lab.className = "book" + (todayPd >= a && todayPd <= b ? " now" : "");
+      lab.title = `${name}: ${range(a, b)}`;
+      lab.innerHTML = `<input type="checkbox" data-n="${n}" disabled><span class="bk"></span><span class="dt"></span><span class="ck" aria-hidden="true">✓</span>`;
+      lab.querySelector(".bk").textContent = name;
+      lab.querySelector(".dt").textContent = range(a, b);
+      lab.querySelector("input").setAttribute("aria-label", `${name}, ${range(a, b)}`);
+      $(n <= 39 ? "ot" : "nt").appendChild(lab);
+    });
+    [$("ot"), $("nt")].forEach((g) => (g.onchange = (ev) => { const i = ev.target; if (i.dataset.n) mark([+i.dataset.n], i.checked); }));
+  }
+  function paint() {
+    document.querySelectorAll(".books input").forEach((i) => { i.checked = done.has(+i.dataset.n); i.disabled = !pin; });
+    const n = done.size, ot = [...done].filter((x) => x <= 39).length;
+    $("rCount").textContent = `${n} of 66 books read`;
+    $("otCount").textContent = `· ${ot} of 39`;
+    $("ntCount").textContent = `· ${n - ot} of 27`;
+    $("rBar").style.width = (n / 66 * 100).toFixed(1) + "%";
+  }
+  function setEditing(on) {
+    $("unlockBox").hidden = on; $("editBox").hidden = !on;
+    $("lockText").textContent = on ? `Checking off books as ${cur}.` : "View only. Enter the PIN to check off books.";
+    paint();
+  }
+
+  let queue = Promise.resolve();
+  function mark(days, val) {
+    days.forEach((d) => (val ? done.add(d) : done.delete(d))); paint();
+    const who = cur, p = pin;
+    queue = queue.then(() => api({ action: "set", name: who, pin: p, days, done: val }).then((r) => {
+      if (r.error) {
+        if (cur === who) { days.forEach((d) => (val ? done.delete(d) : done.add(d))); paint(); }
+        $("uMsg").textContent = "Not saved: " + errText(r.error);
+        if (r.error === "wrong pin" || r.error === "locked") { pin = ""; save(null); setEditing(false); }
+      } else $("uMsg").textContent = "";
+    }));
+  }
+
+  function load(name, withPin) {
+    cur = name; pin = ""; done = new Set();
+    $("record").hidden = false; $("rName").textContent = name; $("uMsg").textContent = "Loading…";
+    setEditing(false);
+    api({ action: "get", name }).then((r) => {
+      if (cur !== name) return;
+      if (r.error) { $("uMsg").textContent = errText(r.error); return; }
+      done = new Set(r.days); $("uMsg").textContent = ""; paint();
+      if (withPin) unlock(withPin, true);
+    });
+  }
+  function unlock(p, quiet) {
+    $("uMsg").textContent = quiet ? "" : "Checking…";
+    api({ action: "auth", name: cur, pin: p }).then((r) => {
+      if (r.error) { $("uMsg").textContent = errText(r.error); if (quiet) save(null); return; }
+      pin = p; $("uPin").value = ""; $("uMsg").textContent = "";
+      const s = saved(); $("remember").checked = !!(s && s.name === cur);
+      setEditing(true);
+    });
+  }
+  function fillNames(selectName) {
+    const sel = $("who");
+    sel.innerHTML = `<option value="">${names.length ? "Choose a reader…" : "No readers yet. Click “I'm new”."}</option>`;
+    names.forEach((n) => { const o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
+    if (selectName) sel.value = selectName;
+  }
+
+  $("who").onchange = () => { const n = $("who").value; $("joinBox").hidden = true; if (n) load(n); else $("record").hidden = true; };
+  $("newBtn").onclick = () => { $("joinBox").hidden = false; $("jName").focus(); };
+  $("jCancel").onclick = () => { $("joinBox").hidden = true; };
+  $("joinBox").onsubmit = (ev) => {
+    ev.preventDefault();
+    const name = $("jName").value.replace(/\s+/g, " ").trim(), p = $("jPin").value, p2 = $("jPin2").value, m = $("jMsg");
+    if (!/^[A-Za-z][A-Za-z .'-]{0,29}$/.test(name)) { m.textContent = "Please use letters only for the name."; return; }
+    if (!/^\d{4}$/.test(p)) { m.textContent = "The PIN must be 4 numbers."; return; }
+    if (p !== p2) { m.textContent = "The two PINs don't match."; return; }
+    $("jGo").disabled = true; m.textContent = "Creating your record…";
+    api({ action: "join", name, pin: p, website: $("jSite").value, plan: BOOKS.map(([nm, a, b]) => `${nm} (${range(a, b)})`) }).then((r) => {
+      $("jGo").disabled = false;
+      if (r.error) { m.textContent = errText(r.error); return; }
+      m.textContent = ""; $("joinBox").hidden = true; $("jPin").value = ""; $("jPin2").value = "";
+      names.push(r.name); names.sort((a, b) => a.localeCompare(b)); fillNames(r.name);
+      cur = r.name; pin = p; done = new Set();
+      $("record").hidden = false; $("rName").textContent = r.name;
+      save({ name: r.name, pin: p }); $("remember").checked = true;
+      setEditing(true);
+    });
+  };
+  $("lockBar").onsubmit = (ev) => { ev.preventDefault(); const p = $("uPin").value; if (!/^\d{4}$/.test(p)) { $("uMsg").textContent = "The PIN is 4 numbers."; return; } unlock(p); };
+  $("lockBtn").onclick = () => { pin = ""; save(null); $("remember").checked = false; setEditing(false); };
+  $("remember").onchange = () => save($("remember").checked ? { name: cur, pin } : null);
+
+  buildGrid();
+  api({ action: "list" }).then((r) => {
+    if (r.error) { $("who").innerHTML = `<option value="">${errText(r.error)}</option>`; return; }
+    names = r.names || [];
+    const s = saved(), wanted = new URLSearchParams(location.search).get("name");
+    const pick = s && names.includes(s.name) ? s.name : (wanted && names.includes(wanted) ? wanted : "");
+    fillNames(pick);
+    if (pick) load(pick, s && s.name === pick ? s.pin : "");
+  });
+}
+</script>
+
+<style is:global>
+  .reading .lead.small { font-size: 1.05rem; }
+  .sr { position: absolute; left: -9999px; }
+  .who { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0 22px; }
+  .who select, .reading input[type=password], .reading input:not([type]), .joinbox input {
+    font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); padding: 9px 12px; min-height: 44px;
+  }
+  .who select { min-width: 220px; }
+  .reading select:focus-visible, .reading input:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .joinbox { padding: 20px 22px; margin-bottom: 24px; border-left-color: var(--yellow); }
+  .joinbox h3 { margin-top: 0; }
+  .joinbox label { display: flex; flex-direction: column; gap: 6px; color: var(--text); font-size: 0.95rem; margin-bottom: 12px; max-width: 320px; }
+  .pins { display: flex; gap: 14px; flex-wrap: wrap; }
+  .pins label { width: 150px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .row .button, .button.small { font: inherit; font-weight: 600; cursor: pointer; }
+  .button.small { padding: 7px 14px; font-size: 0.9rem; }
+  .msg { color: var(--yellow); font-size: 0.92rem; }
+  .summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 10px; }
+  .who-name { font-family: Georgia, serif; font-size: 1.6rem; }
+  .count { color: var(--muted); }
+  .bar { flex-basis: 100%; height: 8px; background: var(--panel); border: 1px solid var(--line); }
+  .bar span { display: block; height: 100%; width: 0; background: var(--yellow); transition: width .3s; }
+  .lockbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .lock-text { color: var(--muted); font-size: 0.95rem; }
+  .unlock, .editing { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .unlock[hidden], .editing[hidden] { display: none; }
+  .unlock input { width: 90px; }
+  .remember { color: var(--muted); font-size: 0.85rem; display: inline-flex; gap: 6px; align-items: center; }
+  .remember input { accent-color: var(--yellow); width: 18px; height: 18px; }
+  .testament { font-size: 1.15rem; margin: 22px 0 10px; display: flex; gap: 8px; align-items: baseline; }
+  .testament span { color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.85rem; }
+  .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+  .book { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 58px; padding: 7px 8px 6px; background: var(--panel); border: 1px solid var(--line); cursor: pointer; }
+  .book input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .book input:disabled { cursor: default; }
+  .book .bk { font-size: 0.82rem; font-weight: 600; line-height: 1.15; color: var(--text); padding-right: 16px; overflow-wrap: anywhere; }
+  .book .dt { font-size: 0.66rem; color: var(--muted); margin-top: 4px; }
+  .book .ck { position: absolute; top: 5px; right: 6px; font-size: 0.8rem; font-weight: 700; color: #1e2023; opacity: 0; }
+  .book:has(input:checked) { background: var(--yellow); border-color: var(--yellow); }
+  .book:has(input:checked) .bk, .book:has(input:checked) .dt { color: #1e2023; }
+  .book:has(input:checked) .ck { opacity: 1; }
+  .book.now { outline: 2px solid var(--yellow); outline-offset: -2px; }
+  .book:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+</style>
+  </body>
+</html>
