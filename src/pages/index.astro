@@ -245,11 +245,10 @@ const subject = "Book by Book – Copy request";
     const id = "v" + (isChosen ? "c" : "r") + i;
     const head = document.createElement("div");
     head.className = "rank-head";
-    head.innerHTML = `<input type="checkbox" id="${id}"${isChosen ? " checked" : ""}><label for="${id}"><span class="rank-num"></span><span class="rank-ref"></span><span class="rank-badge" hidden>Current verse of the day</span><span class="rank-tag"></span></label>`;
+    head.innerHTML = `<input type="checkbox" id="${id}"${isChosen ? " checked" : ""}><label for="${id}"><span class="rank-ref"></span><span class="rank-badge" hidden>Current verse of the day</span><span class="rank-tag"></span></label>`;
     head.querySelector(".rank-ref").textContent = v.ref;
     head.querySelector(".rank-tag").textContent = v.theme || "";
     head.querySelector(".rank-badge").hidden = !v.main;
-    if (isChosen) head.querySelector(".rank-num").textContent = (i + 1) + ".";
     head.querySelector("input").onchange = () => {
       if (isChosen) { chosen.splice(i, 1); rest.push(v); rest.sort((a, b) => a.idx - b.idx); }
       else { rest.splice(i, 1); chosen.push(v); }
@@ -282,6 +281,17 @@ const subject = "Book by Book – Copy request";
     }
     li.appendChild(tools);
     li.appendChild(txt);
+    if (isChosen) {
+      // Priority number in a shaded box on the left, inside the item's border
+      const body = document.createElement("div");
+      body.className = "rank-body";
+      while (li.firstChild) body.appendChild(li.firstChild);
+      const pos = document.createElement("div");
+      pos.className = "rank-pos";
+      pos.textContent = i + 1;
+      pos.setAttribute("aria-label", "Priority " + (i + 1));
+      li.append(pos, body);
+    }
     return li;
   }
   function drawRank(focusIdx, dir) {

@@ -212,3 +212,8 @@ nav a.current { color: var(--yellow); }
 }
 .t-track:hover { background: var(--yellow); color: #1e2023; }
 .t-track:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+
+/* Priority number box for ranked verses */
+.rank-item.on { display: flex; padding: 0; border-left-width: 1px; }
+.rank-pos { flex: none; width: 46px; display: flex; align-items: center; justify-content: center; background: #d4d7db; color: #1e2023; font-weight: 700; font-size: 1.2rem; }
+.rank-body { flex: 1; min-width: 0; padding: 10px 12px; }
