@@ -1,8 +1,10 @@
 {
-  // Tells Cloudflare to serve the built site from the dist folder
   "name": "book-by-book",
+  "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
+  // The built site in dist/ is served directly; /api/verse runs worker/index.js
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
   }
 }

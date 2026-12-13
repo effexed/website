@@ -47,6 +47,7 @@ const year = new Date().getFullYear();
               <div class="t-label">Read</div>
               <a class="t-reading" id="tReading" target="_blank" rel="noopener"></a>
               <div class="t-verse"><span id="tRef"></span><span class="t-theme" id="tTheme"></span></div>
+              <blockquote class="t-text" id="tText" hidden></blockquote>
               <p class="t-sum" id="tSum"></p>
               <div class="t-extra" id="tExtra"></div>
             </div>
@@ -105,6 +106,7 @@ const year = new Date().getFullYear();
     <footer class="wrap footer">
       <div class="rule thin"><span></span></div>
       <p>© {year} {title}</p>
+      <p class="esv-note">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</p>
     </footer>
   </body>
 </html>
@@ -145,6 +147,7 @@ const year = new Date().getFullYear();
       $("tRef").textContent = ""; $("tTheme").textContent = ""; $("tExtra").textContent = "";
       $("tSum").textContent = "There is no reading for February 29. The plan picks up on March 1.";
       $("tPlaces").innerHTML = "";
+      loadVerse("");
       return;
     }
     const pd = planDay(m, d), e = plan[pd - 1];
@@ -156,6 +159,7 @@ const year = new Date().getFullYear();
     $("tTheme").textContent = e.t || "";
     $("tTheme").hidden = !e.t;
     $("tSum").textContent = e.s ? `“${e.s}”` : "";
+    loadVerse(e.r ? normRef(title(e.r)) : "");
     $("tExtra").textContent = e.x.length ? "Also: " + e.x.map((r) => normRef(title(r))).join(", ") : "";
     const places = $("tPlaces");
     places.innerHTML = "";
@@ -169,6 +173,22 @@ const year = new Date().getFullYear();
       row.appendChild(label);
       places.appendChild(row);
     }
+  }
+  let verseReq = 0;
+  function loadVerse(ref) {
+    const box = $("tText"), id = ++verseReq;
+    box.hidden = true; box.textContent = "";
+    $("tSum").classList.remove("small");
+    if (!ref) return;
+    fetch("/api/verse?q=" + encodeURIComponent(ref.replace(/–/g, "-")))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((v) => {
+        if (id !== verseReq || !v || !v.text) return;
+        box.textContent = v.text.replace(/^\s*\n/, "");
+        box.hidden = false;
+        $("tSum").classList.add("small");
+      })
+      .catch(() => {});
   }
   const step = (n) => { cur.setDate(cur.getDate() + n); show(); };
   $("tPrev").onclick = () => step(-1);
@@ -272,6 +292,7 @@ const year = new Date().getFullYear();
 
   .footer { padding-bottom: 40px; }
   .footer p { color: var(--muted); font-size: 0.9rem; }
+  .footer .esv-note { font-size: 0.75rem; max-width: 70ch; }
 
 
   /* Today's reading and prayer */
@@ -303,6 +324,8 @@ const year = new Date().getFullYear();
   .t-verse { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
   .t-theme { background: var(--yellow); color: #1e2023; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; }
   .t-sum { font-family: Georgia, serif; font-style: italic; font-size: 1.15rem; color: var(--text); margin: 6px 0 0; }
+  .t-text { margin: 10px 0 0; padding: 0 0 0 14px; border-left: 3px solid var(--yellow); font-family: Georgia, serif; font-size: 1.2rem; line-height: 1.55; white-space: pre-line; color: var(--text); }
+  .t-sum.small { font-size: 0.95rem; color: var(--muted); margin-top: 10px; }
   .t-extra { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
   .t-places { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
   .t-place { display: flex; align-items: center; gap: 12px; }
