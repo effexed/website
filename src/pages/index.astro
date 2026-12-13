@@ -61,17 +61,60 @@ const year = new Date().getFullYear();
 
       </section>
 
-      <section id="about" class="wrap panel">
+      <section id="about" class="wrap">
         <h2><span class="tick"></span>About the book</h2>
-        <p>
-          Book by Book walks through Scripture a little each day. Every page
-          has a title and a dated sidebar, so you always know where you are and
-          what comes next.
+        <p class="about-lead">
+          Book by Book is the beginning of ongoing research: a daily reading
+          through the whole Bible, a selection of verses that capture its scope,
+          and a prayer focus for each day of the year.
         </p>
-        <p>
-          It's a simple, printed book you can hold in your hands, made to sit
-          beside your Bible and help a daily reading habit stick.
-        </p>
+        <div class="about-grid">
+          <article class="about-box">
+            <h3>The Book by Book reading plan</h3>
+            <p>
+              The daily readings come from a method I call the Book by Book
+              reading plan. It takes you through the Bible cover to cover, book
+              by book, averaging 3 chapters a day.
+            </p>
+            <p>
+              There are a few exceptions: 4 or 5 chapters at the end of a book,
+              and about 4 chapters a day in Job and Psalms, with a few extra
+              chapters to finish those books.
+            </p>
+          </article>
+          <article class="about-box">
+            <h3>Bible Summary Verses</h3>
+            <p>
+              From each day's reading I pick out a significant verse. I call
+              these Bible Summary Verses, and my hope is to condense the Bible
+              into 365 passages that capture its scope, diversity, theology and
+              beauty.
+            </p>
+            <p>
+              At the bottom of each page are extra scriptures that I thought
+              were important but didn't make the main spot. I plan to keep going
+              back through them, refining the list toward the 365 most poignant
+              passages of Scripture.
+            </p>
+          </article>
+          <article class="about-box">
+            <h3>A daily prayer focus</h3>
+            <p>
+              Each day also includes a prayer focus. In college I was introduced
+              to a book called <em>Operation World</em>, which lists the
+              countries of the world in alphabetical order with prayer focuses
+              for each day of the year.
+            </p>
+          </article>
+        </div>
+        <div class="panel callout invite">
+          <h3>Join in</h3>
+          <p>
+            Please interact with the selections by cross-referencing scriptures
+            that mean a lot to you. And let me know if I've missed a significant
+            idea, thought or truth.
+          </p>
+        </div>
       </section>
 
       <section id="inside" class="wrap">
@@ -287,6 +330,13 @@ const year = new Date().getFullYear();
   .card p { color: var(--muted); margin: 0; font-size: 0.98rem; }
   .card-mark { width: 28px; height: 6px; background: var(--yellow); margin-bottom: 8px; }
 
+  .about-lead { color: var(--muted); max-width: 62ch; margin: 0 0 22px; font-size: 1.1rem; }
+  .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .about-box { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--yellow); padding: 18px 20px 8px; }
+  .about-box h3 { margin-top: 0; }
+  .about-box p { color: var(--muted); font-size: 0.98rem; }
+  .invite { margin-top: 18px; padding: 20px 24px 8px; }
+  .invite h3 { margin-top: 0; color: var(--yellow); }
   .callout { border-left-color: var(--yellow); }
 
   .footer { padding-bottom: 40px; }
