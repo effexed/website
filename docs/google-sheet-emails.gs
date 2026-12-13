@@ -103,6 +103,7 @@ function onOpen() {
     .addItem("Send me a test email", "sendTestToMe")
     .addSeparator()
     .addItem("Delete a reader…", "deleteReaderPrompt")
+    .addItem("Start the new year…", "startNewYearPrompt")
     .addToUi();
 }
 
