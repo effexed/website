@@ -68,7 +68,7 @@ function sendSummary(r, to, isTest) {
   if (n === 66) status = "You've read all 66 books. Congratulations!";
   else if (!behind.length) status = "You're right on track with the plan. Well done!";
   else if (behind.length <= 3) status = "You're close! Just a few books to catch up on: " + behind.map((i) => BOOKS[i][0]).join(", ") + ".";
-  else status = "The plan has covered " + due.length + " books so far this year. Wherever you are, keep going one book at a time. Every book counts!";
+  else status = "The plan has covered " + due.length + " books so far this year. Wherever you are, keep going one book at a time.";
 
   const bar = '<div style="background:#e6e8eb;height:12px;width:100%;max-width:420px"><div style="background:#f2c94c;height:12px;width:' + pct + '%"></div></div>';
   const html =

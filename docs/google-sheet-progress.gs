@@ -97,6 +97,7 @@ function progress(d) {
       if (!t) return { error: "no tab" };
       const books = (Array.isArray(d.days) ? d.days : [d.day]).map(Number).filter((n) => n >= 1 && n <= 66);
       books.forEach((n) => t.getRange(n + 1, 3, 1, 2).setValues([[d.done ? "✓" : "", d.done ? new Date() : ""]]));
+      if (d.done) maybeSendCompletionCertificate(s, r, t);
       return { ok: true };
     }
     return { error: "unknown action" };

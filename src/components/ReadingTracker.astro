@@ -51,6 +51,22 @@
           <button class="button small" type="submit">Save email and send</button>
         </form>
 
+        <div class="cert-wrap" id="certWrap" hidden>
+          <div class="cert" id="cert">
+            <div class="cert-in">
+              <div class="cert-k">BOOK BY BOOK</div>
+              <div class="cert-t">Certificate of Completion</div>
+              <div class="cert-bar"></div>
+              <div class="cert-s">This certifies that</div>
+              <div class="cert-n" id="certName"></div>
+              <div class="cert-l">has read the entire Bible — all 66 books, Genesis through Revelation —</div>
+              <div class="cert-l">in the Book by Book reading plan, January 1 – December 31, <span id="certYear"></span>.</div>
+              <div class="cert-q">“Your word is a lamp to my feet and a light to my path.” — Psalm 119:105</div>
+              <div class="cert-f">Low Tree Publishing · effexed.com</div>
+            </div>
+          </div>
+          <button class="button small" type="button" id="printCert">Print certificate</button>
+        </div>
         <h2 class="testament">Old Testament <span id="otCount"></span></h2>
         <div class="books" id="ot"></div>
         <h2 class="testament">New Testament <span id="ntCount"></span></h2>
@@ -99,6 +115,8 @@
     $("otCount").textContent = `· ${ot} of 39`;
     $("ntCount").textContent = `· ${n - ot} of 27`;
     $("rBar").style.width = (n / 66 * 100).toFixed(1) + "%";
+    $("certWrap").hidden = n < 66;
+    if (n === 66) { $("certName").textContent = cur; $("certYear").textContent = new Date().getFullYear(); }
   }
   function setEditing(on) {
     $("addMail").hidden = true;
@@ -198,6 +216,7 @@
       $("addMail").hidden = true; $("mEmail").value = ""; mailMe();
     });
   };
+  $("printCert").onclick = () => { document.body.classList.add("printing-cert"); window.print(); setTimeout(() => document.body.classList.remove("printing-cert"), 500); };
   $("lockBtn").onclick = () => { pin = ""; save(null); $("remember").checked = false; setEditing(false); };
   $("remember").onchange = () => save($("remember").checked ? { name: cur, pin } : null);
 
@@ -249,6 +268,24 @@
   .unlock input { width: 90px; }
   .remember { color: var(--muted); font-size: 0.85rem; display: inline-flex; gap: 6px; align-items: center; }
   .remember input { accent-color: var(--yellow); width: 18px; height: 18px; }
+  .cert-wrap[hidden] { display: none; }
+  .cert-wrap { margin: 6px 0 26px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .cert { background: #fff; color: #1e2023; border: 10px solid var(--yellow); padding: 6px; width: 100%; max-width: 640px; font-family: Georgia, serif; }
+  .cert-in { border: 2px solid #1e2023; padding: 32px 22px; text-align: center; }
+  .cert-k { font-size: 0.8rem; letter-spacing: 3px; color: #555; }
+  .cert-t { font-size: clamp(1.5rem, 5vw, 2.1rem); margin: 12px 0 6px; }
+  .cert-bar { width: 90px; height: 4px; background: var(--yellow); margin: 0 auto 20px; }
+  .cert-s { color: #444; }
+  .cert-n { font-size: clamp(1.6rem, 5vw, 2rem); font-style: italic; margin: 10px auto; border-bottom: 1px solid #999; display: inline-block; padding: 0 24px 6px; }
+  .cert-l { font-size: 1.02rem; margin-top: 6px; }
+  .cert-q { font-style: italic; color: #444; margin-top: 22px; font-size: 0.95rem; }
+  .cert-f { color: #555; font-size: 0.8rem; margin-top: 22px; }
+  @media print {
+    body.printing-cert * { visibility: hidden; }
+    body.printing-cert .cert, body.printing-cert .cert * { visibility: visible; }
+    body.printing-cert .cert { position: absolute; left: 0; top: 0; max-width: none; }
+    body.printing-cert .edge { display: none; }
+  }
   .testament { font-size: 1.15rem; margin: 22px 0 10px; display: flex; gap: 8px; align-items: baseline; }
   .testament span { color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.85rem; }
   .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
