@@ -217,3 +217,18 @@ nav a.current { color: var(--yellow); }
 .rank-item.on { display: flex; padding: 0; border-left-width: 1px; }
 .rank-pos { flex: none; width: 46px; display: flex; align-items: center; justify-content: center; background: #d4d7db; color: #1e2023; font-weight: 700; font-size: 1.2rem; }
 .rank-body { flex: 1; min-width: 0; padding: 10px 12px; }
+
+/* Suggest another verse */
+.suggest { border: 0; padding: 0; margin: 16px 0 0; }
+.suggest legend { padding: 0; margin-bottom: 6px; font-size: 0.95rem; color: var(--text); }
+.pick { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; }
+.pick label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.pick select { font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; min-height: 44px; min-width: 84px; }
+.pick label:first-child select { min-width: 170px; }
+.pick select:disabled { opacity: 0.5; }
+.pick select:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.mini.add { min-height: 44px; padding: 0 14px; }
+.chips { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips:empty { display: none; }
+.chips li { display: inline-flex; align-items: center; gap: 4px; background: var(--yellow); color: #1e2023; font-weight: 600; font-size: 0.9rem; padding: 2px 2px 2px 10px; }
+.chip-x { background: transparent; border: 0; color: #1e2023; font-size: 1.1rem; cursor: pointer; min-width: 32px; min-height: 32px; }
