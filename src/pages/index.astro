@@ -4,6 +4,7 @@
 const title = "Book by Book";
 const tagline = "A walk through the Bible, Book by Book, starting in Genesis, ending in Revelation, reading on average 3 chapters a day.";
 const contactEmail = "senorplatt@gmail.com"; // ← change to your email
+const subject = "Book by Book – Copy request";
 const year = new Date().getFullYear();
 ---
 
@@ -119,7 +120,16 @@ const year = new Date().getFullYear();
       <section id="copy" class="wrap panel callout">
         <h2><span class="tick"></span>Get a copy</h2>
         <p>Interested in a copy for yourself, a friend, or your family?</p>
-        <a class="button" href={`mailto:${contactEmail}?subject=${encodeURIComponent("Book by Book – Copy request")}`}>Email me</a>
+        <div class="contact">
+          <a class="button" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${contactEmail}&su=${encodeURIComponent(subject)}`} target="_blank" rel="noopener">Open in Gmail</a>
+          <a class="button ghost" href={`mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`}>Email app</a>
+        </div>
+        <p class="contact-addr">
+          Or write to <strong id="addr">{contactEmail}</strong>
+          <button class="copy" id="copyAddr" type="button">Copy</button>
+          <span class="copied" id="copied" aria-live="polite"></span>
+        </p>
+        <p class="contact-hint">Please use the subject line "{subject}".</p>
       </section>
     </main>
 
@@ -215,6 +225,11 @@ const year = new Date().getFullYear();
   $("tNext").onclick = () => step(1);
   $("tToday").onclick = () => { cur = new Date(today); show(); };
   show();
+  const copyBtn = $("copyAddr");
+  if (copyBtn) copyBtn.onclick = () => {
+    const done = (msg) => { $("copied").textContent = msg; setTimeout(() => ($("copied").textContent = ""), 2500); };
+    navigator.clipboard.writeText($("addr").textContent).then(() => done("Copied!"), () => done("Select the address to copy it"));
+  };
   fetch("/plan.json").then((r) => r.json()).then((p) => { plan = p; show(); }).catch(() => {
     $("tSum").textContent = "Today's reading could not be loaded. Please refresh the page.";
   });
@@ -315,6 +330,15 @@ const year = new Date().getFullYear();
   .about-box p { color: var(--muted); font-size: 0.98rem; }
   .invite { margin-top: 18px; padding: 20px 24px 8px; }
   .invite h3 { margin-top: 0; color: var(--yellow); }
+  .contact { display: flex; flex-wrap: wrap; gap: 10px; }
+  .button.ghost { background: transparent; color: var(--yellow); }
+  .button.ghost:hover { background: var(--yellow); color: #1e2023; }
+  .contact-addr { margin-top: 18px; }
+  .contact-addr strong { color: var(--text); font-weight: 600; user-select: all; }
+  .copy { margin-left: 8px; background: transparent; color: var(--text); border: 1px solid var(--line); font: inherit; font-size: 0.85rem; padding: 4px 10px; cursor: pointer; min-height: 32px; }
+  .copy:hover { border-color: var(--yellow); color: var(--yellow); }
+  .copied { color: var(--yellow); font-size: 0.85rem; margin-left: 6px; }
+  .contact-hint { font-size: 0.85rem; margin-top: 4px; }
   .callout { border-left-color: var(--yellow); }
 
   .footer { padding-bottom: 40px; }
