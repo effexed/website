@@ -119,7 +119,7 @@ const year = new Date().getFullYear();
       <section id="copy" class="wrap panel callout">
         <h2><span class="tick"></span>Get a copy</h2>
         <p>Interested in a copy for yourself, a friend, or your family?</p>
-        <a class="button" href={`mailto:${contactEmail}`}>Email me</a>
+        <a class="button" href={`mailto:${contactEmail}?subject=${encodeURIComponent("Book by Book – Copy request")}`}>Email me</a>
       </section>
     </main>
 
