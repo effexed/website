@@ -68,7 +68,7 @@ function sendSummary(r, to, isTest) {
   if (n === 66) status = "You've read all 66 books. Congratulations!";
   else if (!behind.length) status = "You're right on track with the plan. Well done!";
   else if (behind.length <= 3) status = "You're close! Just a few books to catch up on: " + behind.map((i) => BOOKS[i][0]).join(", ") + ".";
-  else status = "The plan has covered " + due.length + " books so far this year. Wherever you are, keep going one book at a time.";
+  else status = "The plan has covered " + due.length + " books so far this year. Wherever you are, keep going one book at a time.<br><br>“What makes the difference is not how many times you've been through the Bible, but how many times and how thoroughly the Bible has been through you.” — Gypsy Smith";
 
   const bar = '<div style="background:#e6e8eb;height:12px;width:100%;max-width:420px"><div style="background:#f2c94c;height:12px;width:' + pct + '%"></div></div>';
   const html =
@@ -80,7 +80,7 @@ function sendSummary(r, to, isTest) {
     '<p style="font-family:Arial,sans-serif;font-size:16px">Hi ' + esc(r.name) + ',</p>' +
     '<p style="font-family:Arial,sans-serif;font-size:16px"><b>' + n + ' of 66 books read</b> (' + pct + '%)</p>' + bar +
     '<p style="font-family:Arial,sans-serif;font-size:15px;color:#333">Old Testament: ' + ot + ' of 39 &nbsp;·&nbsp; New Testament: ' + (n - ot) + ' of 27</p>' +
-    '<p style="font-family:Arial,sans-serif;font-size:16px">' + esc(status) + '</p>' +
+    '<p style="font-family:Arial,sans-serif;font-size:16px">' + status + '</p>' +
     (current ? '<p style="font-family:Arial,sans-serif;font-size:15px;color:#333">Today\'s plan is in <b>' + esc(current[0]) + '</b>.</p>' : "") +
     '<p><a href="' + SITE + '/reading?name=' + encodeURIComponent(r.name) + '" style="display:inline-block;background:#f2c94c;color:#1e2023;padding:10px 16px;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold">Update my reading</a></p>' +
     '<p style="font-family:Arial,sans-serif;font-size:12px;color:#777">You signed up for updates at effexed.com. To stop these emails, just reply "stop".</p></div>';
