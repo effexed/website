@@ -233,3 +233,6 @@ nav a.current { color: var(--yellow); }
 .chips li { display: inline-flex; align-items: center; gap: 4px; background: var(--yellow); color: #1e2023; font-weight: 600; font-size: 0.9rem; padding: 2px 2px 2px 10px; }
 .chip-x { background: transparent; border: 0; color: #1e2023; font-size: 1.1rem; cursor: pointer; min-width: 32px; min-height: 32px; }
 .rank-invite { font-family: Georgia, serif; font-size: 1.05rem; color: var(--text); margin: 0 0 6px; max-width: 70ch; }
+.guide-link { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 14px; padding: 8px 12px; min-height: 44px; border: 1px solid var(--yellow); color: var(--text); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+.guide-link:hover { background: var(--yellow); color: #1e2023; }
+.guide-link:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
