@@ -100,6 +100,7 @@ function sendSummary(r, to, isTest) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu("Book by Book")
     .addItem("Send progress emails now", "sendNowWithConfirm")
+    .addItem("Send progress email to one reader…", "sendOneReaderPrompt")
     .addItem("Send me a test email", "sendTestToMe")
     .addSeparator()
     .addItem("Delete a reader…", "deleteReaderPrompt")
@@ -138,4 +139,17 @@ function deleteReaderPrompt() {
     if (t) ss.deleteSheet(t);
   } finally { lock.releaseLock(); }
   ui.alert(real + " was deleted.");
+}
+
+function sendOneReaderPrompt() {
+  const ui = SpreadsheetApp.getUi();
+  const res = ui.prompt("Send to one reader", "Type the reader's name exactly as it appears in the Readers tab:", ui.ButtonSet.OK_CANCEL);
+  if (res.getSelectedButton() !== ui.Button.OK) return;
+  const name = res.getResponseText().trim().toLowerCase();
+  const r = readersWithEmail().find((x) => x.name.toLowerCase() === name);
+  if (!r) { ui.alert("No reader with that name has an email address on file."); return; }
+  const ok = ui.alert("Send to " + r.name + "?", "This sends a progress summary to " + r.email + ".", ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  sendSummary(r, r.email);
+  ui.alert("Sent to " + r.name + ".");
 }
