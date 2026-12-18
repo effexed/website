@@ -35,6 +35,7 @@ button,input{font:inherit}
 #today{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .sizer{display:inline-flex;gap:4px;margin-left:4px}
 .sizer button{font-weight:600}
+.sizer button:disabled{opacity:.4;cursor:default}
 </style>
 <div class="app" id="app">
   <header class="top">
@@ -46,7 +47,7 @@ button,input{font:inherit}
       <button id="next" aria-label="Next day" title="Next day (→)">→</button>
       <button id="today">Today</button>
       <a class="home" href="https://effexed.com/" title="Back to effexed.com">← effexed.com</a>
-      <span class="sizer" role="group" aria-label="Text size"><button id="smaller" aria-label="Smaller text" title="Smaller text (−)">A−</button><button id="bigger" aria-label="Larger text" title="Larger text (+)">A+</button></span>
+      <span class="sizer" role="group" aria-label="Text size"><button id="smaller" aria-label="Smaller verse text" title="Smaller verse text (−)">A−</button><button id="bigger" aria-label="Larger verse text" title="Larger verse text (+)">A+</button></span>
     </nav>
   </header>
 
@@ -250,19 +251,26 @@ function render(){
   fitMaps();
   fit();
 }
-let userScale=1;try{userScale=parseFloat(localStorage.getItem("bsbow-scale"))||1;}catch(e){}
+// A- / A+ change only the verse text; the page still scales itself up on large screens and projectors.
+let vScale=1;try{vScale=parseFloat(localStorage.getItem("bsbow-verse"))||1;}catch(e){}
 function scaleApp(){
   const app=$("app");
   if(innerWidth<=820){app.style.zoom="";app.style.height="";return;}
-  const z=Math.min(3,Math.max(.6,Math.max(1,Math.min(innerWidth/1366,innerHeight/768))*userScale));
+  const z=Math.min(3,Math.max(1,Math.min(innerWidth/1366,innerHeight/768)));
   app.style.zoom=z;app.style.height=(innerHeight/z)+"px";
 }
-function setUser(f){userScale=Math.min(1.8,Math.max(.6,Math.round(userScale*f*100)/100));try{localStorage.setItem("bsbow-scale",userScale);}catch(e){}scaleApp();fit();}
+function setUser(f){vScale=Math.min(2.2,Math.max(.6,Math.round(vScale*f*100)/100));try{localStorage.setItem("bsbow-verse",vScale);}catch(e){}fit();}
 function fit(){
-  const V=$("verse");if(innerWidth<=820)return;
+  const V=$("verse");
   const els=[...V.querySelectorAll(".text")];if(!els.length)return;
-  let s=28;els.forEach(x=>x.style.fontSize=s+"px");
-  while(V.scrollHeight>V.clientHeight+1&&s>15){s--;els.forEach(x=>x.style.fontSize=(x.closest(".extra")?s*.8:s)+"px");}
+  const size=(x,s)=>x.style.fontSize=(x.closest(".extra")?s*.8:s)+"px";
+  let s=innerWidth<=820?24:28;
+  if(innerWidth>820){
+    els.forEach(x=>size(x,s));
+    while(V.scrollHeight>V.clientHeight+1&&s>15){s--;els.forEach(x=>size(x,s));}
+  }
+  els.forEach(x=>size(x,s*vScale));
+  $("smaller").disabled=vScale<=.6;$("bigger").disabled=vScale>=2.2;
 }
 function shift(n){cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+n);render();}
 $("prev").onclick=()=>shift(-1);
