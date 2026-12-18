@@ -23,28 +23,31 @@ button,input{font:inherit}
 <style>
 .app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:12px 16px 8px;max-width:1500px;margin:0 auto}
 .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.daybox{display:flex;align-items:baseline;gap:6px}
+.daybox{display:flex;align-items:baseline;justify-content:center;gap:6px;flex:1;min-width:max-content}
 .daynum{font-size:52px;line-height:1;font-weight:700;color:var(--gold)}
 .of{font-size:16px;color:var(--muted);font-style:italic}
-.date{font-size:26px;font-weight:700;flex:1;min-width:220px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.date{font-size:26px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .badge{font-family:Inter,sans-serif;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
 .controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .controls button,.controls input{font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:0 12px;min-height:44px;min-width:44px;cursor:pointer}
-.controls button:hover{border-color:var(--gold)}
+.controls button:hover,.controls a.home:hover{border-color:var(--gold)}
+.controls a.home{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 #today{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .sizer{display:inline-flex;gap:4px;margin-left:4px}
 .sizer button{font-weight:600}
+.sizer button:disabled{opacity:.4;cursor:default}
 </style>
 <div class="app" id="app">
   <header class="top">
-    <div class="daybox"><span class="daynum serif" id="daynum">–</span><span class="of serif" id="of">of 365</span></div>
     <div class="date serif"><span id="dateLabel">Loading…</span><span id="badge"></span></div>
+    <div class="daybox"><span class="daynum serif" id="daynum">–</span><span class="of serif" id="of">of 365</span></div>
     <nav class="controls" aria-label="Choose a date">
       <button id="prev" aria-label="Previous day" title="Previous day (←)">←</button>
       <input type="date" id="picker" aria-label="Pick a date">
       <button id="next" aria-label="Next day" title="Next day (→)">→</button>
       <button id="today">Today</button>
-      <span class="sizer" role="group" aria-label="Text size"><button id="smaller" aria-label="Smaller text" title="Smaller text (−)">A−</button><button id="bigger" aria-label="Larger text" title="Larger text (+)">A+</button></span>
+      <a class="home" href="https://effexed.com/" title="Back to effexed.com">← effexed.com</a>
+      <span class="sizer" role="group" aria-label="Text size"><button id="smaller" aria-label="Smaller verse text" title="Smaller verse text (−)">A−</button><button id="bigger" aria-label="Larger verse text" title="Larger verse text (+)">A+</button></span>
     </nav>
   </header>
 
@@ -80,7 +83,9 @@ button,input{font:inherit}
 .ph h3{font-size:34px;font-weight:700;line-height:1.05;margin:0}
 .ph h3.long{font-size:24px}.ph h3.vlong{font-size:19px}
 .zooms.grid2{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
-.maps{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.maps{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1.25fr) auto minmax(0,1fr);gap:8px}
+.where{margin:0;text-align:center;font-size:16px;color:var(--ink)}
+.where b{color:#d40000}
 .zooms{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;min-height:0}
 figure{margin:0;position:relative;min-height:0;background:light-dark(#fff,#1e1c19);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 figure svg{display:block;width:100%;height:100%}
@@ -107,6 +112,7 @@ figcaption b{color:#d40000}
   .main{grid-template-columns:minmax(0,1fr)}
   .card,.body{overflow:visible}
   .daynum{font-size:42px} .date{font-size:22px;min-width:0}
+  .top{gap:8px 14px} .daybox{flex:0 0 auto}
   .text{font-size:24px} .pray-big{font-size:36px}
 }
 </style>
@@ -156,7 +162,8 @@ function land(cls,extra){
 function worldMap(conts,keys,caption){
   const W=360*GEO.S, all=conts.includes("*"), ks=new Set(keys), x0=conts.includes("Oceania")?(150/360)*W:0;
   const dots=keys.filter(k=>GEO.f[k].s).map(k=>`<circle class="dot" cx="${GEO.f[k].l[0]}" cy="${GEO.f[k].l[1]}" r="45"/>`).join("");
-  const svg=`<svg viewBox="${x0} ${GEO.top} ${W} ${GEO.bot-GEO.top}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(caption)} on a world map">${land(k=>(all||conts.includes(GEO.f[k].c)?" cont":"")+(ks.has(k)?" hit":""),dots)}</svg>`;
+  const cid="c"+(++gid), H=GEO.bot-GEO.top;
+  const svg=`<svg viewBox="${x0} ${GEO.top} ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(caption)} on a world map"><clipPath id="${cid}"><rect x="${x0}" y="${GEO.top}" width="${W}" height="${H}"/></clipPath><g clip-path="url(#${cid})">${land(k=>(all||conts.includes(GEO.f[k].c)?" cont":"")+(ks.has(k)?" hit":""),dots)}</g></svg>`;
   return `<figure>${svg}<figcaption><b>${esc(caption)}</b></figcaption></figure>`;
 }
 function zoomMap(items){
@@ -171,6 +178,16 @@ function zoomMap(items){
   const lbls=items.map(it=>{const k=it.keys[0],[lx,ly]=f[k].l,fs=Math.min(w/15,w*.85/(it.name.length*.58)),off=f[k].s?r*1.6+fs*.6:0;
     return `<text class="lbl" x="${lx}" y="${ly+off+fs*.35}" text-anchor="middle" style="font-size:${fs}px;stroke-width:${fs/5}px">${esc(it.name)}</text>`;}).join("");
   return `<figure><svg class="zoom" data-vb="${cx-w/2} ${cy-h/2} ${w} ${h}" viewBox="${cx-w/2} ${cy-h/2} ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of ${esc(items.map(i=>i.name).join(" and "))}">${land(k=>ks.has(k)?" hit":"",dots)}${lbls}</svg></figure>`;
+}
+function listJoin(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+function whereLine(C){
+  const by={};C.filter(c=>c.cont).forEach(c=>(by[c.cont]=by[c.cont]||[]).push(c.name));
+  const ks=Object.keys(by);if(!ks.length)return "";
+  const b=x=>`<b>${esc(x)}</b>`;
+  let t;
+  if(ks.length===1){const n=by[ks[0]];t=`${listJoin(n.map(esc))} on the world map ${n.length>1?"are":"is"} on the continent of ${b(ks[0])}`;}
+  else t="On the world map, "+listJoin(ks.map(k=>`${listJoin(by[k].map(esc))} ${by[k].length>1?"are":"is"} on the continent of ${b(k)}`));
+  return `<p class="where">${t}</p>`;
 }
 function prayHTML(ow,url){
   const names=ow?ow.split("/").map(x=>x.trim()).filter(Boolean):[];
@@ -190,7 +207,8 @@ function prayHTML(ow,url){
     const xs=items.map(it=>GEO.f[it.keys[0]].l[0]), ys=items.map(it=>GEO.f[it.keys[0]].l[1]);
     const zooms=items.map(it=>zoomMap([it])).join("");
     const conts=[...new Set(C.map(c=>c.cont).filter(Boolean))];
-    maps=`<div class="maps"><div class="zooms${items.length>2?" grid2":""}">${zooms}</div>${worldMap(conts,items.flatMap(i=>i.keys),conts.join(" · "))}</div>`;
+    const maps0=`<div class="maps"><div class="zooms${items.length>2?" grid2":""}">${zooms}</div>${whereLine(C)}`;
+    maps=maps0+`${worldMap(conts,items.flatMap(i=>i.keys),conts.join(" · "))}</div>`;
   }
   return `<div class="pw">${head}${maps}${foot}</div>`;
 }
@@ -233,19 +251,26 @@ function render(){
   fitMaps();
   fit();
 }
-let userScale=1;try{userScale=parseFloat(localStorage.getItem("bsbow-scale"))||1;}catch(e){}
+// A- / A+ change only the verse text; the page still scales itself up on large screens and projectors.
+let vScale=1;try{vScale=parseFloat(localStorage.getItem("bsbow-verse"))||1;}catch(e){}
 function scaleApp(){
   const app=$("app");
   if(innerWidth<=820){app.style.zoom="";app.style.height="";return;}
-  const z=Math.min(3,Math.max(.6,Math.max(1,Math.min(innerWidth/1366,innerHeight/768))*userScale));
+  const z=Math.min(3,Math.max(1,Math.min(innerWidth/1366,innerHeight/768)));
   app.style.zoom=z;app.style.height=(innerHeight/z)+"px";
 }
-function setUser(f){userScale=Math.min(1.8,Math.max(.6,Math.round(userScale*f*100)/100));try{localStorage.setItem("bsbow-scale",userScale);}catch(e){}scaleApp();fit();}
+function setUser(f){vScale=Math.min(2.2,Math.max(.6,Math.round(vScale*f*100)/100));try{localStorage.setItem("bsbow-verse",vScale);}catch(e){}fit();}
 function fit(){
-  const V=$("verse");if(innerWidth<=820)return;
+  const V=$("verse");
   const els=[...V.querySelectorAll(".text")];if(!els.length)return;
-  let s=28;els.forEach(x=>x.style.fontSize=s+"px");
-  while(V.scrollHeight>V.clientHeight+1&&s>15){s--;els.forEach(x=>x.style.fontSize=(x.closest(".extra")?s*.8:s)+"px");}
+  const size=(x,s)=>x.style.fontSize=(x.closest(".extra")?s*.8:s)+"px";
+  let s=innerWidth<=820?24:28;
+  if(innerWidth>820){
+    els.forEach(x=>size(x,s));
+    while(V.scrollHeight>V.clientHeight+1&&s>15){s--;els.forEach(x=>size(x,s));}
+  }
+  els.forEach(x=>size(x,s*vScale));
+  $("smaller").disabled=vScale<=.6;$("bigger").disabled=vScale>=2.2;
 }
 function shift(n){cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+n);render();}
 $("prev").onclick=()=>shift(-1);
