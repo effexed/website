@@ -253,3 +253,6 @@ main:has(#copy) { padding-bottom: calc(100vh - 360px); }
 .copy-box .contact-addr strong { color: var(--text); }
 #verses, #copy { scroll-margin-top: 16px; }
 main:has(#copy) section#copy { margin-bottom: 70px; }
+.nav-sep { width: 1px; align-self: stretch; background: var(--line); margin: 2px 2px; }
+nav { align-items: center; }
+@media (max-width: 560px) { .nav-sep { display: none; } }
