@@ -3,6 +3,8 @@
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
   // The built site in dist/ is served directly; /api/verse runs worker/index.js
+  // Lets Cloudflare build previews of pull requests (npx wrangler preview)
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
