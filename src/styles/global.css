@@ -238,3 +238,6 @@ nav a.current { color: var(--yellow); }
 .guide-link:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 .esv-note a { color: var(--muted); }
 .esv-tag { font-family: system-ui, sans-serif; font-size: 0.7rem; font-weight: 600; color: var(--muted); margin-left: 6px; font-style: normal; }
+.about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .about-grid { grid-template-columns: 1fr; } }
+.about-box strong { color: var(--yellow); }
