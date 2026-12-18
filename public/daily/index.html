@@ -30,7 +30,8 @@ button,input{font:inherit}
 .badge{font-family:Inter,sans-serif;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
 .controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .controls button,.controls input{font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:0 12px;min-height:44px;min-width:44px;cursor:pointer}
-.controls button:hover{border-color:var(--gold)}
+.controls button:hover,.controls a.home:hover{border-color:var(--gold)}
+.controls a.home{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 #today{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .sizer{display:inline-flex;gap:4px;margin-left:4px}
 .sizer button{font-weight:600}
@@ -44,6 +45,7 @@ button,input{font:inherit}
       <input type="date" id="picker" aria-label="Pick a date">
       <button id="next" aria-label="Next day" title="Next day (→)">→</button>
       <button id="today">Today</button>
+      <a class="home" href="https://effexed.com/" title="Back to effexed.com">← effexed.com</a>
       <span class="sizer" role="group" aria-label="Text size"><button id="smaller" aria-label="Smaller text" title="Smaller text (−)">A−</button><button id="bigger" aria-label="Larger text" title="Larger text (+)">A+</button></span>
     </nav>
   </header>
@@ -80,7 +82,9 @@ button,input{font:inherit}
 .ph h3{font-size:34px;font-weight:700;line-height:1.05;margin:0}
 .ph h3.long{font-size:24px}.ph h3.vlong{font-size:19px}
 .zooms.grid2{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
-.maps{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.maps{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1.25fr) auto minmax(0,1fr);gap:8px}
+.where{margin:0;text-align:center;font-size:16px;color:var(--ink)}
+.where b{color:#d40000}
 .zooms{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;min-height:0}
 figure{margin:0;position:relative;min-height:0;background:light-dark(#fff,#1e1c19);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 figure svg{display:block;width:100%;height:100%}
@@ -172,6 +176,16 @@ function zoomMap(items){
     return `<text class="lbl" x="${lx}" y="${ly+off+fs*.35}" text-anchor="middle" style="font-size:${fs}px;stroke-width:${fs/5}px">${esc(it.name)}</text>`;}).join("");
   return `<figure><svg class="zoom" data-vb="${cx-w/2} ${cy-h/2} ${w} ${h}" viewBox="${cx-w/2} ${cy-h/2} ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of ${esc(items.map(i=>i.name).join(" and "))}">${land(k=>ks.has(k)?" hit":"",dots)}${lbls}</svg></figure>`;
 }
+function listJoin(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+function whereLine(C){
+  const by={};C.filter(c=>c.cont).forEach(c=>(by[c.cont]=by[c.cont]||[]).push(c.name));
+  const ks=Object.keys(by);if(!ks.length)return "";
+  const b=x=>`<b>${esc(x)}</b>`;
+  let t;
+  if(ks.length===1){const n=by[ks[0]];t=`${listJoin(n.map(esc))} on the world map ${n.length>1?"are":"is"} in the continent of ${b(ks[0])}`;}
+  else t="On the world map, "+listJoin(ks.map(k=>`${listJoin(by[k].map(esc))} ${by[k].length>1?"are":"is"} in the continent of ${b(k)}`));
+  return `<p class="where">${t}</p>`;
+}
 function prayHTML(ow,url){
   const names=ow?ow.split("/").map(x=>x.trim()).filter(Boolean):[];
   const foot=`<div class="pf"><a class="btn" href="${url}" target="_blank" rel="noopener">Open today’s prayer profile ↗</a><a class="sub" href="https://operationworld.org/" target="_blank" rel="noopener">More from Operation World ↗</a></div>`;
@@ -190,7 +204,8 @@ function prayHTML(ow,url){
     const xs=items.map(it=>GEO.f[it.keys[0]].l[0]), ys=items.map(it=>GEO.f[it.keys[0]].l[1]);
     const zooms=items.map(it=>zoomMap([it])).join("");
     const conts=[...new Set(C.map(c=>c.cont).filter(Boolean))];
-    maps=`<div class="maps"><div class="zooms${items.length>2?" grid2":""}">${zooms}</div>${worldMap(conts,items.flatMap(i=>i.keys),conts.join(" · "))}</div>`;
+    const maps0=`<div class="maps"><div class="zooms${items.length>2?" grid2":""}">${zooms}</div>${whereLine(C)}`;
+    maps=maps0+`${worldMap(conts,items.flatMap(i=>i.keys),conts.join(" · "))}</div>`;
   }
   return `<div class="pw">${head}${maps}${foot}</div>`;
 }
