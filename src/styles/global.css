@@ -257,3 +257,9 @@ main:has(#copy) section#copy { margin-bottom: 70px; }
 nav { align-items: center; }
 @media (max-width: 560px) { .nav-sep { display: none; } }
 #about { scroll-margin-top: 16px; }
+/* One consistent gap between home page sections */
+main > section.wrap { margin-top: 0; margin-bottom: 0; }
+main > section.wrap.hero { padding-bottom: 0; }
+main > section.wrap + section.wrap { margin-top: 72px; }
+main > section.wrap > h2 { margin-top: 0; }
+@media (max-width: 560px) { main > section.wrap + section.wrap { margin-top: 56px; } }
