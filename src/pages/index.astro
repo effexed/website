@@ -54,39 +54,45 @@ const subject = "Book by Book – Free copy request";
               <a class="t-ow" id="tOw" target="_blank" rel="noopener">Today's prayer profile on Operation World ↗</a>
             </div>
           </div>
-          <form class="rank" id="rank" novalidate>
-            <h2 class="rank-h2"><span class="tick"></span>Rank verses</h2>
-            <h3 class="rank-title">Help choose the Bible Summary Verse</h3>
-            <p class="rank-invite">Please interact with the selections by cross-referencing scriptures that mean a lot to you, and let me know if I've missed a significant idea, thought or truth.</p>
-            <p class="rank-help" id="rankHelp">Check the verses you think best capture today's reading, then put them in order with the arrows. Most important goes at the top.</p>
-            <ol class="rank-list" id="rankChosen" aria-label="Your order"></ol>
-            <div class="rank-sub" id="rankRestLabel">Verses from today's reading</div>
-            <ul class="rank-list rest" id="rankRest"></ul>
-            <fieldset class="rank-field suggest">
-              <legend>Should I consider another verse that isn't listed here?</legend>
-              <div class="pick">
-                <label>Book <select id="sBook"><option value="">Choose…</option></select></label>
-                <label>Chapter <select id="sCh" disabled><option value="">–</option></select></label>
-                <label>Verse <select id="sV1" disabled><option value="">–</option></select></label>
-                <label>Through <select id="sV2" disabled><option value="">–</option></select></label>
-                <button class="mini add" type="button" id="sAdd" disabled>Add verse</button>
-              </div>
-              <ul class="chips" id="sList"></ul>
-            </fieldset>
-            <label class="rank-field">Add any additional notes or comments:
-              <textarea id="fWhy" rows="3" maxlength="2000"></textarea>
-            </label>
-            <label class="rank-field short">Your name (optional)
-              <input type="text" id="fName" maxlength="80" autocomplete="name" />
-            </label>
-            <label class="hp" aria-hidden="true">Website <input type="text" id="fSite" tabindex="-1" autocomplete="off" /></label>
-            <div class="rank-actions">
-              <button class="button" type="submit" id="fSend">Send my ranking</button>
-              <span class="rank-status" id="fStatus" role="status"></span>
-            </div>
-          </form>
         </div>
 
+      </section>
+
+      <section id="verses" class="wrap">
+        <h2><span class="tick"></span>Rank verses</h2>
+        <p class="about-lead">
+          Help choose the Bible Summary Verse. Please interact with the selections
+          by cross-referencing scriptures that mean a lot to you, and let me know
+          if I've missed a significant idea, thought or truth.
+        </p>
+        <form class="rank about-box" id="rank" novalidate>
+          <p class="rank-help" id="rankHelp">Check the verses you think best capture today's reading, then put them in order with the arrows. Most important goes at the top.</p>
+          <ol class="rank-list" id="rankChosen" aria-label="Your order"></ol>
+          <div class="rank-sub" id="rankRestLabel">Verses from today's reading</div>
+          <ul class="rank-list rest" id="rankRest"></ul>
+          <fieldset class="rank-field suggest">
+            <legend>Should I consider another verse that isn't listed here?</legend>
+            <div class="pick">
+              <label>Book <select id="sBook"><option value="">Choose…</option></select></label>
+              <label>Chapter <select id="sCh" disabled><option value="">–</option></select></label>
+              <label>Verse <select id="sV1" disabled><option value="">–</option></select></label>
+              <label>Through <select id="sV2" disabled><option value="">–</option></select></label>
+              <button class="mini add" type="button" id="sAdd" disabled>Add verse</button>
+            </div>
+            <ul class="chips" id="sList"></ul>
+          </fieldset>
+          <label class="rank-field">Add any additional notes or comments:
+            <textarea id="fWhy" rows="3" maxlength="2000"></textarea>
+          </label>
+          <label class="rank-field short">Your name (optional)
+            <input type="text" id="fName" maxlength="80" autocomplete="name" />
+          </label>
+          <label class="hp" aria-hidden="true">Website <input type="text" id="fSite" tabindex="-1" autocomplete="off" /></label>
+          <div class="rank-actions">
+            <button class="button" type="submit" id="fSend">Send my ranking</button>
+            <span class="rank-status" id="fStatus" role="status"></span>
+          </div>
+        </form>
       </section>
 
       <section id="about" class="wrap">
@@ -150,18 +156,20 @@ const subject = "Book by Book – Free copy request";
         </div>
       </section>
 
-      <section id="copy" class="wrap panel callout">
+      <section id="copy" class="wrap">
         <h2><span class="tick"></span>Get a free copy</h2>
-        <p>Interested in a free copy of the book with this reading plan? Use the email options here.</p>
-        <div class="contact">
-          <a class="button" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${contactEmail}&su=${encodeURIComponent(subject)}`} target="_blank" rel="noopener">Open in Gmail</a>
-          <a class="button ghost" href={`mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`}>Email app</a>
+        <p class="about-lead">Interested in a free copy of the book with this reading plan? Use the email options here.</p>
+        <div class="about-box copy-box">
+          <div class="contact">
+            <a class="button" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${contactEmail}&su=${encodeURIComponent(subject)}`} target="_blank" rel="noopener">Open in Gmail</a>
+            <a class="button ghost" href={`mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`}>Email app</a>
+          </div>
+          <p class="contact-addr">
+            Or write to <strong id="addr">{contactEmail}</strong>
+            <button class="copy" id="copyAddr" type="button">Copy</button>
+            <span class="copied" id="copied" aria-live="polite"></span>
+          </p>
         </div>
-        <p class="contact-addr">
-          Or write to <strong id="addr">{contactEmail}</strong>
-          <button class="copy" id="copyAddr" type="button">Copy</button>
-          <span class="copied" id="copied" aria-live="polite"></span>
-        </p>
       </section>
     </main>
 

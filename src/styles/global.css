@@ -247,4 +247,9 @@ main:has(#copy) { padding-bottom: calc(100vh - 360px); }
 @media (max-width: 640px) { main:has(#copy) { padding-bottom: calc(100vh - 320px); } }
 .rank-h2 { margin: 4px 0 6px; }
 .rank-title { color: var(--muted); font-size: 1.1rem; }
-#rank { scroll-margin-top: 16px; }
+/* Rank verses + Get a free copy use the About layout */
+.rank.about-box { border-top: 1px solid var(--line); padding: 18px 20px 22px; }
+.copy-box { padding: 20px 20px 8px; }
+.copy-box .contact-addr strong { color: var(--text); }
+#verses, #copy { scroll-margin-top: 16px; }
+main:has(#copy) section#copy { margin-bottom: 70px; }
