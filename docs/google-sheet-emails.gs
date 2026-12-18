@@ -85,7 +85,7 @@ function sendSummary(r, to, isTest) {
     '<p><a href="' + SITE + '/reading?name=' + encodeURIComponent(r.name) + '" style="display:inline-block;background:#f2c94c;color:#1e2023;padding:10px 16px;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold">Update my reading</a></p>' +
     '<p style="font-family:Arial,sans-serif;font-size:12px;color:#777">You signed up for updates at effexed.com. To stop these emails, just reply "stop".</p></div>';
 
-  MailApp.sendEmail({
+  sendMail({
     to: to,
     subject: (isTest ? "[Test] " : "") + "Your Book by Book reading update: " + n + " of 66 books",
     htmlBody: html,

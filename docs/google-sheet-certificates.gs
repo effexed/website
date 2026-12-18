@@ -50,7 +50,7 @@ function sendCertificate(r, to, isTest) {
   const intro = complete
     ? "Congratulations on reading all 66 books of the Bible! Your certificate is attached."
     : "Thank you for reading with Book by Book this year. Your certificate of progress is attached.";
-  MailApp.sendEmail({
+  sendMail({
     to: to,
     subject: (isTest ? "[Test] " : "") + (complete ? "Congratulations! Your Book by Book certificate" : "Your " + year + " Book by Book certificate"),
     htmlBody: (isTest ? "<p style=\"color:#a00\">[Test — this is what " + certEsc(r.name) + " would receive]</p>" : "") +
