@@ -182,8 +182,8 @@ function whereLine(C){
   const ks=Object.keys(by);if(!ks.length)return "";
   const b=x=>`<b>${esc(x)}</b>`;
   let t;
-  if(ks.length===1){const n=by[ks[0]];t=`${listJoin(n.map(esc))} on the world map ${n.length>1?"are":"is"} in the continent of ${b(ks[0])}`;}
-  else t="On the world map, "+listJoin(ks.map(k=>`${listJoin(by[k].map(esc))} ${by[k].length>1?"are":"is"} in the continent of ${b(k)}`));
+  if(ks.length===1){const n=by[ks[0]];t=`${listJoin(n.map(esc))} on the world map ${n.length>1?"are":"is"} on the continent of ${b(ks[0])}`;}
+  else t="On the world map, "+listJoin(ks.map(k=>`${listJoin(by[k].map(esc))} ${by[k].length>1?"are":"is"} on the continent of ${b(k)}`));
   return `<p class="where">${t}</p>`;
 }
 function prayHTML(ow,url){
