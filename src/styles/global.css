@@ -245,3 +245,6 @@ nav a.current { color: var(--yellow); }
 #copy { scroll-margin-top: 16px; }
 main:has(#copy) { padding-bottom: calc(100vh - 360px); }
 @media (max-width: 640px) { main:has(#copy) { padding-bottom: calc(100vh - 320px); } }
+.rank-h2 { margin: 4px 0 6px; }
+.rank-title { color: var(--muted); font-size: 1.1rem; }
+#rank { scroll-margin-top: 16px; }
