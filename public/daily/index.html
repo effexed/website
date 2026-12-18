@@ -23,10 +23,10 @@ button,input{font:inherit}
 <style>
 .app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:12px 16px 8px;max-width:1500px;margin:0 auto}
 .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.daybox{display:flex;align-items:baseline;gap:6px}
+.daybox{display:flex;align-items:baseline;justify-content:center;gap:6px;flex:1;min-width:max-content}
 .daynum{font-size:52px;line-height:1;font-weight:700;color:var(--gold)}
 .of{font-size:16px;color:var(--muted);font-style:italic}
-.date{font-size:26px;font-weight:700;flex:1;min-width:220px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.date{font-size:26px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .badge{font-family:Inter,sans-serif;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
 .controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .controls button,.controls input{font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:0 12px;min-height:44px;min-width:44px;cursor:pointer}
@@ -38,8 +38,8 @@ button,input{font:inherit}
 </style>
 <div class="app" id="app">
   <header class="top">
-    <div class="daybox"><span class="daynum serif" id="daynum">–</span><span class="of serif" id="of">of 365</span></div>
     <div class="date serif"><span id="dateLabel">Loading…</span><span id="badge"></span></div>
+    <div class="daybox"><span class="daynum serif" id="daynum">–</span><span class="of serif" id="of">of 365</span></div>
     <nav class="controls" aria-label="Choose a date">
       <button id="prev" aria-label="Previous day" title="Previous day (←)">←</button>
       <input type="date" id="picker" aria-label="Pick a date">
@@ -111,6 +111,7 @@ figcaption b{color:#d40000}
   .main{grid-template-columns:minmax(0,1fr)}
   .card,.body{overflow:visible}
   .daynum{font-size:42px} .date{font-size:22px;min-width:0}
+  .top{gap:8px 14px} .daybox{flex:0 0 auto}
   .text{font-size:24px} .pray-big{font-size:36px}
 }
 </style>
@@ -160,7 +161,8 @@ function land(cls,extra){
 function worldMap(conts,keys,caption){
   const W=360*GEO.S, all=conts.includes("*"), ks=new Set(keys), x0=conts.includes("Oceania")?(150/360)*W:0;
   const dots=keys.filter(k=>GEO.f[k].s).map(k=>`<circle class="dot" cx="${GEO.f[k].l[0]}" cy="${GEO.f[k].l[1]}" r="45"/>`).join("");
-  const svg=`<svg viewBox="${x0} ${GEO.top} ${W} ${GEO.bot-GEO.top}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(caption)} on a world map">${land(k=>(all||conts.includes(GEO.f[k].c)?" cont":"")+(ks.has(k)?" hit":""),dots)}</svg>`;
+  const cid="c"+(++gid), H=GEO.bot-GEO.top;
+  const svg=`<svg viewBox="${x0} ${GEO.top} ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(caption)} on a world map"><clipPath id="${cid}"><rect x="${x0}" y="${GEO.top}" width="${W}" height="${H}"/></clipPath><g clip-path="url(#${cid})">${land(k=>(all||conts.includes(GEO.f[k].c)?" cont":"")+(ks.has(k)?" hit":""),dots)}</g></svg>`;
   return `<figure>${svg}<figcaption><b>${esc(caption)}</b></figcaption></figure>`;
 }
 function zoomMap(items){
