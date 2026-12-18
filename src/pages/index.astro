@@ -7,7 +7,7 @@ import Footer from "../components/Footer.astro";
 const title = "Book by Book";
 const tagline = "A walk through the Bible, Book by Book, starting in Genesis, ending in Revelation, reading on average 3 chapters a day.";
 const contactEmail = "bookbybook@effexed.com"; // ← change to your email
-const subject = "Book by Book – Copy request";
+const subject = "Book by Book – Free copy request";
 ---
 
 <html lang="en">
@@ -138,8 +138,8 @@ const subject = "Book by Book – Copy request";
       </section>
 
       <section id="copy" class="wrap panel callout">
-        <h2><span class="tick"></span>Get a copy</h2>
-        <p>Interested in a hard copy book with this reading plan? Request a book using the email options here.</p>
+        <h2><span class="tick"></span>Get a free copy</h2>
+        <p>Interested in a free hard copy book with this reading plan? Request a book using the email options here.</p>
         <div class="contact">
           <a class="button" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${contactEmail}&su=${encodeURIComponent(subject)}`} target="_blank" rel="noopener">Open in Gmail</a>
           <a class="button ghost" href={`mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`}>Email app</a>
