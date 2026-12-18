@@ -80,7 +80,7 @@ function certificateHtml(name, n, year, complete) {
     '<div style="font-size:17px;margin:12px 0 4px">' + line + '</div>' +
     '<div style="font-size:17px">in the Book by Book reading plan, January 1 – December 31, ' + year + '.</div>' +
     (complete ? '' : '<div style="margin:18px auto 0;width:320px;height:12px;background:#e6e8eb"><div style="height:12px;width:' + pct + '%;background:#f2c94c"></div></div><div style="font-size:14px;color:#555;margin-top:6px">' + pct + '% of the Bible</div>') +
-    '<div style="font-size:15px;font-style:italic;color:#444;margin-top:24px">“Your word is a lamp to my feet and a light to my path.” — Psalm 119:105</div>' +
+    '<div style="font-size:15px;font-style:italic;color:#444;margin-top:24px">“Your word is a lamp to my feet and a light to my path.” — Psalm 119:105 (ESV)</div>' +
     '<div style="font-size:13px;color:#555;margin-top:26px">Low Tree Publishing · effexed.com</div>' +
     '</div></div>';
 }

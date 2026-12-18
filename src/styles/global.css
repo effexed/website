@@ -236,3 +236,5 @@ nav a.current { color: var(--yellow); }
 .guide-link { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 14px; padding: 8px 12px; min-height: 44px; border: 1px solid var(--yellow); color: var(--text); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
 .guide-link:hover { background: var(--yellow); color: #1e2023; }
 .guide-link:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.esv-note a { color: var(--muted); }
+.esv-tag { font-family: system-ui, sans-serif; font-size: 0.7rem; font-weight: 600; color: var(--muted); margin-left: 6px; font-style: normal; }

@@ -18,10 +18,6 @@ async function verse(url, env, ctx) {
   }
   if (!env.ESV_API_KEY) return json({ error: "ESV key not set" }, 503);
 
-  const cache = caches.default;
-  const cacheKey = new Request(`https://esv-cache.local/${encodeURIComponent(q.toLowerCase())}`);
-  const hit = await cache.match(cacheKey);
-  if (hit) return hit;
 
   const api = new URL("https://api.esv.org/v3/passage/text/");
   api.search = new URLSearchParams({
@@ -40,9 +36,8 @@ async function verse(url, env, ctx) {
   if (!r.ok) return json({ error: "ESV request failed" }, 502);
   const data = await r.json();
   const text = (data.passages || []).join("\n").trim();
-  const res = json({ ref: data.canonical || q, text }, 200, { "Cache-Control": "public, max-age=86400" });
-  ctx.waitUntil(cache.put(cacheKey, res.clone()));
-  return res;
+  // Not stored on the server: the ESV API limits how much text a site may keep.
+  return json({ ref: data.canonical || q, text }, 200, { "Cache-Control": "private, max-age=3600" });
 }
 
 function json(obj, status, extra = {}) {

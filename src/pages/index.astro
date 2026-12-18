@@ -232,6 +232,7 @@ const subject = "Book by Book – Copy request";
       .then((v) => {
         if (id !== verseReq || !v || !v.text) return;
         box.textContent = v.text.replace(/^\s*\n/, "");
+        const tag = document.createElement("span"); tag.className = "esv-tag"; tag.textContent = "(ESV)"; box.appendChild(tag);
         box.hidden = false;
         $("tSum").classList.add("small");
       })
@@ -266,10 +267,10 @@ const subject = "Book by Book – Copy request";
     read.onclick = () => {
       if (!txt.hidden) { txt.hidden = true; read.textContent = "Read verse"; return; }
       read.textContent = "Hide verse"; txt.hidden = false;
-      if (vText[v.q]) { txt.textContent = vText[v.q]; return; }
+      if (vText[v.q]) { txt.textContent = vText[v.q]; const tg = document.createElement("span"); tg.className = "esv-tag"; tg.textContent = "(ESV)"; txt.appendChild(tg); return; }
       txt.textContent = "Loading…";
       fetch("/api/verse?q=" + encodeURIComponent(v.q)).then((r) => (r.ok ? r.json() : null)).then((d) => {
-        if (d && d.text) { vText[v.q] = d.text.trim(); txt.textContent = vText[v.q]; }
+        if (d && d.text) { vText[v.q] = d.text.trim(); txt.textContent = vText[v.q]; const tg = document.createElement("span"); tg.className = "esv-tag"; tg.textContent = "(ESV)"; txt.appendChild(tg); }
         else { txt.innerHTML = ""; const a = document.createElement("a"); a.href = esv(v.q); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Read " + v.ref + " on ESV.org ↗"; txt.appendChild(a); }
       }).catch(() => { txt.textContent = "Could not load the verse."; });
     };
