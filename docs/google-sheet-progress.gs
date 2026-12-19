@@ -44,7 +44,13 @@ function progress(d) {
 
     if (d.action === "list") {
       const vals = s.getDataRange().getValues().slice(1).map((r) => String(r[0])).filter(Boolean);
-      return { ok: true, names: vals.sort((a, b) => a.localeCompare(b)) };
+      const names = vals.sort((a, b) => a.localeCompare(b));
+      const counts = {}; // books read per reader, for the bar graph on My reading
+      names.forEach((n) => {
+        const t = ss.getSheetByName(tabName(n));
+        counts[n] = t ? t.getRange(2, 3, 66, 1).getValues().filter((x) => x[0]).length : 0;
+      });
+      return { ok: true, names: names, counts: counts };
     }
     const r = name ? findReader(s, name) : null;
 

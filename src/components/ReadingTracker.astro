@@ -2,6 +2,18 @@
 // Reading tracker: name + PIN, 66-book chart saved to the Google Sheet.
 ---
 <div class="tracker">
+      <figure class="crowd" id="crowd" hidden>
+        <figcaption>Everyone's progress <span>books read out of 66</span></figcaption>
+        <div class="cg">
+          <div class="cg-y" aria-hidden="true"><span style="bottom:100%">66</span><span style="bottom:66.67%">44</span><span style="bottom:33.33%">22</span><span style="bottom:0">0</span></div>
+          <div class="cg-scroll">
+            <div class="cg-plot" id="cgPlot">
+              <div class="cg-grid" aria-hidden="true"><i style="bottom:100%"></i><i style="bottom:66.67%"></i><i style="bottom:33.33%"></i><div class="cg-pace" id="cgPace"><span>on pace</span></div></div>
+              <div class="cg-bars" id="cgBars" role="list"></div>
+            </div>
+          </div>
+        </div>
+      </figure>
       <div class="who">
         <label for="who" class="sr">Reader</label>
         <select id="who"><option value="">Loading readers…</option></select>
@@ -108,6 +120,29 @@
     });
     [$("ot"), $("nt")].forEach((g) => (g.onchange = (ev) => { const i = ev.target; if (i.dataset.n) mark([+i.dataset.n], i.checked); }));
   }
+  // Everyone's progress: one bar per reader (first letter of the name), height = books read
+  let counts = null, ready = false; // ready = this reader's books have loaded
+  const paceBooks = BOOKS.filter(([, , b]) => b <= todayPd).length;
+  function drawCrowd() {
+    if (!counts || !names.length) { $("crowd").hidden = true; return; }
+    $("crowd").hidden = false;
+    const wrap = $("cgBars"); wrap.innerHTML = "";
+    names.forEach((n) => {
+      const v = counts[n] || 0;
+      const col = document.createElement("div");
+      col.className = "cg-col" + (n === cur ? " me" : "");
+      col.setAttribute("role", "listitem"); col.tabIndex = 0;
+      col.title = `${n}: ${v} of 66 books`;
+      col.setAttribute("aria-label", `${n}: ${v} of 66 books`);
+      col.innerHTML = `<div class="cg-area"><div class="cg-bar" style="height:${(v / 66 * 100).toFixed(1)}%"><span class="cg-v"></span></div></div><div class="cg-l" aria-hidden="true"></div>`;
+      col.querySelector(".cg-v").textContent = v;
+      col.querySelector(".cg-l").textContent = n.charAt(0).toUpperCase();
+      col.onclick = () => { if (n !== cur) { $("who").value = n; $("who").onchange(); } };
+      wrap.appendChild(col);
+    });
+    $("cgPace").style.bottom = (paceBooks / 66 * 100).toFixed(1) + "%";
+    $("cgPace").hidden = !(todayPd > 0 && paceBooks > 0 && paceBooks < 66);
+  }
   function paint() {
     document.querySelectorAll(".books input").forEach((i) => { i.checked = done.has(+i.dataset.n); i.disabled = !pin; });
     const n = done.size, ot = [...done].filter((x) => x <= 39).length;
@@ -117,6 +152,8 @@
     $("rBar").style.width = (n / 66 * 100).toFixed(1) + "%";
     $("certWrap").hidden = n < 66;
     if (n === 66) { $("certName").textContent = cur; $("certYear").textContent = new Date().getFullYear(); }
+    if (counts && cur && ready) counts[cur] = n;
+    drawCrowd();
   }
   function setEditing(on) {
     $("addMail").hidden = true;
@@ -139,13 +176,13 @@
   }
 
   function load(name, withPin) {
-    cur = name; pin = ""; done = new Set();
+    cur = name; pin = ""; done = new Set(); ready = false;
     $("record").hidden = false; $("rName").textContent = name; $("uMsg").textContent = "Loading…";
     setEditing(false);
     api({ action: "get", name }).then((r) => {
       if (cur !== name) return;
       if (r.error) { $("uMsg").textContent = errText(r.error); return; }
-      done = new Set(r.days); $("uMsg").textContent = ""; paint();
+      done = new Set(r.days); ready = true; $("uMsg").textContent = ""; paint();
       if (withPin) unlock(withPin, true);
     });
   }
@@ -165,7 +202,7 @@
     if (selectName) sel.value = selectName;
   }
 
-  $("who").onchange = () => { const n = $("who").value; $("joinBox").hidden = true; if (n) load(n); else $("record").hidden = true; };
+  $("who").onchange = () => { const n = $("who").value; $("joinBox").hidden = true; if (n) load(n); else { $("record").hidden = true; cur = null; drawCrowd(); } };
   $("newBtn").onclick = () => { $("joinBox").hidden = false; $("jName").focus(); };
   $("jCancel").onclick = () => { $("joinBox").hidden = true; };
   $("joinBox").onsubmit = (ev) => {
@@ -181,8 +218,8 @@
       $("jGo").disabled = false;
       if (r.error) { m.textContent = errText(r.error); return; }
       m.textContent = ""; $("joinBox").hidden = true; $("jPin").value = ""; $("jPin2").value = ""; $("jEmail").value = "";
-      names.push(r.name); names.sort((a, b) => a.localeCompare(b)); fillNames(r.name);
-      cur = r.name; pin = p; done = new Set();
+      names.push(r.name); names.sort((a, b) => a.localeCompare(b)); fillNames(r.name); if (counts) counts[r.name] = 0;
+      cur = r.name; pin = p; done = new Set(); ready = true;
       $("record").hidden = false; $("rName").textContent = r.name;
       save({ name: r.name, pin: p }); $("remember").checked = true;
       setEditing(true);
@@ -224,6 +261,8 @@
   api({ action: "list" }).then((r) => {
     if (r.error) { $("who").innerHTML = `<option value="">${errText(r.error)}</option>`; return; }
     names = r.names || [];
+    counts = r.counts || null; // older sheet script sends names only; the graph stays hidden
+    drawCrowd();
     const s = saved(), wanted = new URLSearchParams(location.search).get("name");
     const pick = s && names.includes(s.name) ? s.name : (wanted && names.includes(wanted) ? wanted : "");
     fillNames(pick);
@@ -233,6 +272,31 @@
 </script>
 
 <style is:global>
+  .crowd[hidden] { display: none; }
+  .crowd { margin: 0 0 22px; padding: 14px 16px 10px; background: var(--panel); border: 1px solid var(--line); width: fit-content; min-width: min(100%, 300px); max-width: 100%; }
+  .crowd figcaption { font-weight: 600; font-size: 0.95rem; margin-bottom: 10px; }
+  .crowd figcaption span { display: block; color: var(--muted); font-weight: 400; font-size: 0.82rem; margin-top: 2px; }
+  .cg { display: flex; gap: 6px; }
+  .cg-y { position: relative; width: 20px; height: 120px; margin-top: 16px; flex: none; font-size: 0.7rem; color: var(--muted); }
+  .cg-y span { position: absolute; right: 0; transform: translateY(50%); }
+  .cg-scroll { flex: 1; overflow-x: auto; padding: 16px 0 2px; }
+  .cg-plot { position: relative; min-width: 100%; width: max-content; }
+  .cg-grid i { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); }
+  .cg-grid { position: absolute; left: 0; right: 0; top: 0; height: 120px; pointer-events: none; }
+  .cg-pace { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--yellow); opacity: .75; z-index: 1; }
+  .cg-pace[hidden] { display: none; }
+  .cg-pace span { position: absolute; right: 2px; bottom: 2px; font-size: 0.65rem; color: var(--yellow); }
+  .cg-bars { display: flex; gap: 2px; align-items: flex-end; padding-right: 44px; }
+  .cg-col { flex: 0 0 34px; display: flex; flex-direction: column; align-items: stretch; cursor: pointer; outline: none; }
+  .cg-area { position: relative; height: 120px; border-bottom: 1px solid var(--muted); display: flex; align-items: flex-end; justify-content: center; }
+  .cg-bar { position: relative; width: 70%; min-height: 0; background: #8a8f96; border-radius: 4px 4px 0 0; transition: height .3s; }
+  .cg-col.me .cg-bar { background: var(--yellow); }
+  .cg-v { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 0.68rem; color: var(--text); padding-bottom: 2px; opacity: 0; white-space: nowrap; }
+  .cg-col.me .cg-v, .cg-col:hover .cg-v, .cg-col:focus-visible .cg-v { opacity: 1; }
+  .cg-col:hover .cg-bar { filter: brightness(1.15); }
+  .cg-col:focus-visible .cg-area { outline: 2px solid var(--yellow); outline-offset: 1px; }
+  .cg-l { text-align: center; font-size: 0.75rem; color: var(--muted); padding-top: 4px; }
+  .cg-col.me .cg-l { color: var(--yellow); font-weight: 700; }
   .reading .lead.small { font-size: 1.05rem; }
   .sr { position: absolute; left: -9999px; }
   .who { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0 22px; }
