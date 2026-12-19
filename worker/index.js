@@ -6,6 +6,12 @@ export default {
     if (url.pathname === "/api/verse") return verse(url, env, ctx);
     if (url.pathname === "/api/feedback") return feedback(request, env);
     if (url.pathname === "/api/progress") return progressApi(request, env);
+    // Daily app: effexed.com/daily/12-23-2026 shows the app opened on that day
+    const day = url.pathname.match(/^\/daily\/(\d{2}-\d{2}-\d{4})(\/?)$/);
+    if (day) {
+      if (day[2]) return Response.redirect(new URL(`/daily/${day[1]}`, url), 301);
+      return env.ASSETS.fetch(new Request(new URL("/daily/", url), request));
+    }
     return env.ASSETS.fetch(request);
   },
 };
