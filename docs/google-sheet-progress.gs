@@ -58,7 +58,8 @@ function progress(d) {
       if (!r) return { error: "no reader" };
       const t = ss.getSheetByName(tabName(r.v[0]));
       const v = t ? t.getRange(2, 3, 66, 1).getValues() : [];
-      return { ok: true, name: r.v[0], days: v.map((x, i) => (x[0] ? i + 1 : 0)).filter(Boolean) };
+      const reflected = String(r.v[10] || "") === String(new Date().getFullYear()); // column K
+      return { ok: true, name: r.v[0], days: v.map((x, i) => (x[0] ? i + 1 : 0)).filter(Boolean), reflected: reflected };
     }
 
     if (d.action === "join") {
@@ -79,6 +80,28 @@ function progress(d) {
     if (bad) return bad;
 
     if (d.action === "auth") return { ok: true };
+
+    if (d.action === "reflect") {
+      const t = ss.getSheetByName(tabName(r.v[0]));
+      const n = t ? t.getRange(2, 3, 66, 1).getValues().filter((x) => x[0]).length : 0;
+      if (n < 66) return { error: "not finished" };
+      const year = String(new Date().getFullYear());
+      if (String(r.v[10] || "") === year) return { ok: true }; // already answered this year
+      const a = (Array.isArray(d.answers) ? d.answers : []).slice(0, 4).map((x) => safe(String(x || "").slice(0, 2000)));
+      let rs = ss.getSheetByName("Reflections");
+      if (!rs) {
+        rs = ss.insertSheet("Reflections");
+        rs.appendRow(["Date", "Name", "Year", "How has reading through the Bible helped you or changed the way you view God or people?",
+          "What would you say to someone about reading through the Bible in a year?", "How has it changed the way you spend time with God?", "Favorite Bible verse"]);
+        rs.getRange(1, 1, 1, 7).setFontWeight("bold").setWrap(true);
+        rs.setFrozenRows(1);
+      }
+      rs.appendRow([new Date(), r.v[0], "'" + year].concat(a));
+      if (!s.getRange(1, 11).getValue()) s.getRange(1, 11).setValue("Reflection year").setFontWeight("bold");
+      s.getRange(r.row, 11).setValue("'" + year);
+      const emailed = sendAfterReflection(r, a);
+      return { ok: true, emailed: emailed };
+    }
 
     if (d.action === "setemail") {
       s.getRange(r.row, 6).setValue(safe(String(d.email || "")));

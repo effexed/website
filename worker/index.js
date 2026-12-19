@@ -90,14 +90,14 @@ async function progressApi(request, env) {
   let b;
   try { b = await request.json(); } catch { return json({ error: "Bad data" }, 400); }
   const action = String(b.action || "");
-  if (!["list", "get", "join", "auth", "set", "emailme", "setemail"].includes(action)) return json({ error: "Bad action" }, 400);
+  if (!["list", "get", "join", "auth", "set", "emailme", "setemail", "reflect"].includes(action)) return json({ error: "Bad action" }, 400);
   const body = { token: env.SHEET_TOKEN, action };
   if (action !== "list") {
     const name = String(b.name || "").replace(/\s+/g, " ").trim();
     if (!/^[A-Za-z][A-Za-z .'-]{0,29}$/.test(name)) return json({ error: "Please use a name with letters only (up to 30)." }, 400);
     body.name = name;
   }
-  if (["join", "auth", "set", "emailme", "setemail"].includes(action)) {
+  if (["join", "auth", "set", "emailme", "setemail", "reflect"].includes(action)) {
     if (!/^\d{4}$/.test(String(b.pin || ""))) return json({ error: "PIN must be 4 digits." }, 400);
     body.pin = String(b.pin);
   }
@@ -112,6 +112,11 @@ async function progressApi(request, env) {
     const email = String(b.email || "").trim().slice(0, 100);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "That email doesn't look right." }, 400);
     body.email = email;
+  }
+  if (action === "reflect") {
+    const a = Array.isArray(b.answers) ? b.answers.slice(0, 4).map((x) => String(x || "").trim().slice(0, 2000)) : [];
+    if (a.length !== 4 || a.some((x) => !x)) return json({ error: "Please answer all four questions." }, 400);
+    body.answers = a;
   }
   if (action === "set") {
     const days = (Array.isArray(b.days) ? b.days : [b.day]).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 365).slice(0, 31);

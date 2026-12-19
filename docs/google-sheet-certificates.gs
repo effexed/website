@@ -3,7 +3,7 @@
 // One-time setup: pick "setupYearEndCertificates" in the function menu and click Run.
 // To preview: pick "sendTestCertificateToMe" and click Run (emails YOU a sample PDF certificate).
 // The reading plan runs January 1 – December 31. Certificates:
-//   • Completion: sent automatically the moment a reader checks off all 66 books (once).
+//   • Completion: sent after a reader checks off all 66 books AND answers the reflection questions (once a year).
 //   • Year-end: sent December 31 to every reader with an email, showing how many books they read.
 
 function setupYearEndCertificates() {
@@ -29,7 +29,8 @@ function sendTestCertificateToMe() {
 }
 
 // Called from Progress after a reader checks off books.
-// The first time a reader reaches 66/66: emails you (ADMIN_EMAIL) and, if they gave an email, sends their certificate.
+// The first time a reader reaches 66/66: records it and emails you (ADMIN_EMAIL).
+// Their certificate comes after they answer the reflection questions (see sendAfterReflection below).
 const ADMIN_EMAIL = "bookbybook@effexed.com"; // forwards to effexed@gmail.com
 
 function maybeSendCompletionCertificate(s, r, t) {
@@ -46,17 +47,39 @@ function maybeSendCompletionCertificate(s, r, t) {
     const years = String(s.getRange(r.row, 9).getValue() || "").split(",").map((y) => y.trim()).filter(Boolean);
     if (!years.includes(year)) years.push(year);
     s.getRange(r.row, 9, 1, 2).setValues([["'" + years.join(", "), years.length]]);
-    if (email) sendCertificate({ name: name, done: Array.from({ length: 66 }, (_, i) => i) }, email, false);
     sendMail({
       to: ADMIN_EMAIL,
       subject: "🎉 " + name + " finished all 66 books!",
       htmlBody: '<p style="font-family:Arial,sans-serif;font-size:16px"><b>' + certEsc(name) + '</b> just checked off all 66 books on the Book by Book website.</p>' +
-        '<p style="font-family:Arial,sans-serif;font-size:15px">' + (email
-          ? "Their certificate was emailed to " + certEsc(email) + "."
-          : "They don't have an email on file, so no certificate was emailed. They can print it from the My reading page.") + '</p>' +
+        '<p style="font-family:Arial,sans-serif;font-size:15px">They\'ll get their certificate after answering the four reflection questions on the My reading page. You\'ll get their answers by email, and they\'re saved on the Reflections tab.</p>' +
         (years.length > 1 ? '<p style="font-family:Arial,sans-serif;font-size:15px">That makes ' + years.length + ' times through the Bible (' + years.join(", ") + ').</p>' : ""),
     });
   } catch (e) { Logger.log(e); }
+}
+
+// Called from Progress when a reader sends the reflection form.
+// Emails their certificate (if they have an email) and sends you their answers. Returns true if the certificate was emailed.
+function sendAfterReflection(r, a) {
+  const name = String(r.v[0]);
+  const email = String(r.v[5] || "").trim();
+  let emailed = false;
+  try {
+    if (email) { sendCertificate({ name: name, done: Array.from({ length: 66 }, (_, i) => i) }, email, false); emailed = true; }
+  } catch (e) { Logger.log(e); }
+  try {
+    const q = ["How has reading through the Bible helped you or changed the way you view God or people?",
+      "What would you say to someone about reading through the Bible in a year? Should they do it? Is it worthwhile?",
+      "How has reading through the Bible changed the way you spend time with God?",
+      "What's your favorite Bible verse?"];
+    const p = (x) => '<p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5">' + x + "</p>";
+    sendMail({
+      to: ADMIN_EMAIL,
+      subject: "📖 " + name + "'s reflection on reading through the Bible",
+      htmlBody: p("<b>" + certEsc(name) + "</b> answered the reflection questions" + (emailed ? " and their certificate was emailed to " + certEsc(email) + "." : ". They don't have an email on file, so they can print their certificate from the My reading page.")) +
+        q.map((x, i) => p("<b>" + certEsc(x) + "</b><br>" + certEsc(String(a[i] || "").replace(/^'/, "")).replace(/\n/g, "<br>"))).join(""),
+    });
+  } catch (e) { Logger.log(e); }
+  return emailed;
 }
 
 function sendCertificate(r, to, isTest) {

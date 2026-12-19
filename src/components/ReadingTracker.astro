@@ -63,6 +63,23 @@
           <button class="button small" type="submit">Save email and send</button>
         </form>
 
+        <form class="panel reflect" id="reflectBox" hidden novalidate>
+          <h3>You finished all 66 books! 🎉</h3>
+          <p class="reflect-note">Before you get your certificate, please answer four short questions. A few sentences is plenty. Your answers aren't shown on the website.</p>
+          <label>How has reading through the Bible helped you or changed the way you view God or people?
+            <textarea id="q1" rows="3" maxlength="2000"></textarea></label>
+          <label>Give an honest response, either positive or negative: what would you say to someone about reading through the Bible in a year? Should they do it? Is it worthwhile?
+            <textarea id="q2" rows="3" maxlength="2000"></textarea></label>
+          <label>How has reading through the Bible changed the way you spend time with God?
+            <textarea id="q3" rows="3" maxlength="2000"></textarea></label>
+          <label>What's your favorite Bible verse?
+            <input id="q4" maxlength="300" placeholder="e.g. Psalm 119:105" /></label>
+          <div class="row">
+            <button class="button" type="submit" id="qGo">Send and get my certificate</button>
+            <span class="msg" id="qMsg" role="status"></span>
+          </div>
+        </form>
+
         <div class="cert-wrap" id="certWrap" hidden>
           <div class="cert" id="cert">
             <div class="cert-in">
@@ -96,13 +113,13 @@
   const now = new Date();
   const todayPd = (now.getMonth() === 1 && now.getDate() === 29) ? 0
     : Math.round((Date.UTC(2025, now.getMonth(), now.getDate()) - Date.UTC(2025, 0, 1)) / 864e5) + 1;
-  let names = [], cur = null, pin = "", done = new Set();
+  let names = [], cur = null, pin = "", done = new Set(), reflected = false;
 
   const api = (body) => fetch("/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     .then((r) => r.json().catch(() => ({ error: "Something went wrong." })));
   const saved = () => { try { return JSON.parse(localStorage.getItem("bbb-reader") || "null"); } catch (e) { return null; } };
   const save = (v) => { try { v ? localStorage.setItem("bbb-reader", JSON.stringify(v)) : localStorage.removeItem("bbb-reader"); } catch (e) {} };
-  const errText = (e) => ({ "wrong pin": "That PIN didn't match.", "locked": "Too many tries. Please wait 15 minutes.", "taken": "That name is already in use. Try adding a last initial.", "Not set up yet": "Reading records aren't switched on yet.", "wait": "We just sent one. Please wait 10 minutes before sending another.", "no email": "No email on file yet." }[e] || e || "Something went wrong.");
+  const errText = (e) => ({ "wrong pin": "That PIN didn't match.", "locked": "Too many tries. Please wait 15 minutes.", "taken": "That name is already in use. Try adding a last initial.", "Not set up yet": "Reading records aren't switched on yet.", "wait": "We just sent one. Please wait 10 minutes before sending another.", "no email": "No email on file yet.", "not finished": "All 66 books need to be checked off first." }[e] || e || "Something went wrong.");
 
   // One box per book, like a sticker chart
   function buildGrid() {
@@ -150,7 +167,9 @@
     $("otCount").textContent = `· ${ot} of 39`;
     $("ntCount").textContent = `· ${n - ot} of 27`;
     $("rBar").style.width = (n / 66 * 100).toFixed(1) + "%";
-    $("certWrap").hidden = n < 66;
+    // At 66/66 the reader answers the reflection questions first; then the certificate shows.
+    $("certWrap").hidden = !(n === 66 && reflected);
+    $("reflectBox").hidden = !(n === 66 && !reflected && pin);
     if (n === 66) { $("certName").textContent = cur; $("certYear").textContent = new Date().getFullYear(); }
     if (counts && cur && ready) counts[cur] = n;
     drawCrowd();
@@ -176,13 +195,13 @@
   }
 
   function load(name, withPin) {
-    cur = name; pin = ""; done = new Set(); ready = false;
+    cur = name; pin = ""; done = new Set(); ready = false; reflected = false;
     $("record").hidden = false; $("rName").textContent = name; $("uMsg").textContent = "Loading…";
     setEditing(false);
     api({ action: "get", name }).then((r) => {
       if (cur !== name) return;
       if (r.error) { $("uMsg").textContent = errText(r.error); return; }
-      done = new Set(r.days); ready = true; $("uMsg").textContent = ""; paint();
+      done = new Set(r.days); reflected = !!r.reflected; ready = true; $("uMsg").textContent = ""; paint();
       if (withPin) unlock(withPin, true);
     });
   }
@@ -219,7 +238,7 @@
       if (r.error) { m.textContent = errText(r.error); return; }
       m.textContent = ""; $("joinBox").hidden = true; $("jPin").value = ""; $("jPin2").value = ""; $("jEmail").value = "";
       names.push(r.name); names.sort((a, b) => a.localeCompare(b)); fillNames(r.name); if (counts) counts[r.name] = 0;
-      cur = r.name; pin = p; done = new Set(); ready = true;
+      cur = r.name; pin = p; done = new Set(); ready = true; reflected = false;
       $("record").hidden = false; $("rName").textContent = r.name;
       save({ name: r.name, pin: p }); $("remember").checked = true;
       setEditing(true);
@@ -251,6 +270,22 @@
     api({ action: "setemail", name: cur, pin, email }).then((r) => {
       if (r.error) { $("uMsg").textContent = errText(r.error); return; }
       $("addMail").hidden = true; $("mEmail").value = ""; mailMe();
+    });
+  };
+  $("reflectBox").onsubmit = (ev) => {
+    ev.preventDefault();
+    const answers = ["q1", "q2", "q3", "q4"].map((id) => $(id).value.trim()), m = $("qMsg");
+    if (answers.some((a) => !a)) { m.textContent = "Please answer all four questions."; return; }
+    $("qGo").disabled = true; m.textContent = "Sending…";
+    const who = cur;
+    queue.then(() => api({ action: "reflect", name: who, pin, answers })).then((r) => {
+      $("qGo").disabled = false;
+      if (r.error) { m.textContent = errText(r.error); return; }
+      if (cur !== who) return;
+      m.textContent = ""; ["q1", "q2", "q3", "q4"].forEach((id) => ($(id).value = ""));
+      reflected = true; paint();
+      $("uMsg").textContent = r.emailed ? "Thank you! Here's your certificate. A copy is on its way to your email." : "Thank you! Here's your certificate.";
+      $("certWrap").scrollIntoView({ behavior: "smooth", block: "start" });
     });
   };
   $("printCert").onclick = () => { document.body.classList.add("printing-cert"); window.print(); setTimeout(() => document.body.classList.remove("printing-cert"), 500); };
@@ -332,6 +367,14 @@
   .unlock input { width: 90px; }
   .remember { color: var(--muted); font-size: 0.85rem; display: inline-flex; gap: 6px; align-items: center; }
   .remember input { accent-color: var(--yellow); width: 18px; height: 18px; }
+  .reflect[hidden] { display: none; }
+  .reflect { padding: 20px 22px; margin: 6px 0 26px; border-left-color: var(--yellow); max-width: 680px; }
+  .reflect h3 { margin-top: 0; }
+  .reflect-note { color: var(--muted); font-size: 0.92rem; margin: -4px 0 16px; }
+  .reflect label { display: flex; flex-direction: column; gap: 6px; color: var(--text); font-size: 0.95rem; margin-bottom: 14px; }
+  .reflect textarea, .reflect input { font: inherit; font-size: 16px; color: var(--text); background: var(--bg, #1e2023); border: 1px solid var(--line); padding: 9px 12px; resize: vertical; }
+  .reflect input { min-height: 44px; max-width: 360px; }
+  .reflect textarea:focus-visible, .reflect input:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
   .cert-wrap[hidden] { display: none; }
   .cert-wrap { margin: 6px 0 26px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .cert { background: #fff; color: #1e2023; border: 10px solid var(--yellow); padding: 6px; width: 100%; max-width: 640px; font-family: Georgia, serif; }
