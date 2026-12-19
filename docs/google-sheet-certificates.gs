@@ -29,14 +29,26 @@ function sendTestCertificateToMe() {
 }
 
 // Called from Progress after a reader checks off books.
+// The first time a reader reaches 66/66: emails you (ADMIN_EMAIL) and, if they gave an email, sends their certificate.
+const ADMIN_EMAIL = "bookbybook@effexed.com"; // forwards to effexed@gmail.com
+
 function maybeSendCompletionCertificate(s, r, t) {
   try {
     const n = t.getRange(2, 3, 66, 1).getValues().filter((x) => x[0]).length;
+    if (n < 66 || r.v[7]) return; // not finished, or already handled
+    const name = String(r.v[0]);
     const email = String(r.v[5] || "").trim();
-    if (n < 66 || !email || r.v[7]) return;
-    sendCertificate({ name: r.v[0], done: Array.from({ length: 66 }, (_, i) => i) }, email, false);
     s.getRange(r.row, 8).setValue(new Date());
-    if (!s.getRange(1, 8).getValue()) s.getRange(1, 8).setValue("Completion certificate sent").setFontWeight("bold");
+    if (!s.getRange(1, 8).getValue()) s.getRange(1, 8).setValue("Finished all 66").setFontWeight("bold");
+    if (email) sendCertificate({ name: name, done: Array.from({ length: 66 }, (_, i) => i) }, email, false);
+    sendMail({
+      to: ADMIN_EMAIL,
+      subject: "🎉 " + name + " finished all 66 books!",
+      htmlBody: '<p style="font-family:Arial,sans-serif;font-size:16px"><b>' + certEsc(name) + '</b> just checked off all 66 books on the Book by Book website.</p>' +
+        '<p style="font-family:Arial,sans-serif;font-size:15px">' + (email
+          ? "Their certificate was emailed to " + certEsc(email) + "."
+          : "They don't have an email on file, so no certificate was emailed. They can print it from the My reading page.") + '</p>',
+    });
   } catch (e) { Logger.log(e); }
 }
 
