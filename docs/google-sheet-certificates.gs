@@ -40,6 +40,12 @@ function maybeSendCompletionCertificate(s, r, t) {
     const email = String(r.v[5] || "").trim();
     s.getRange(r.row, 8).setValue(new Date());
     if (!s.getRange(1, 8).getValue()) s.getRange(1, 8).setValue("Finished all 66").setFontWeight("bold");
+    // Running record across years (columns I and J are never cleared by "Start the new year")
+    if (!s.getRange(1, 9).getValue()) s.getRange(1, 9, 1, 2).setValues([["Years completed", "Times completed"]]).setFontWeight("bold");
+    const year = String(new Date().getFullYear());
+    const years = String(s.getRange(r.row, 9).getValue() || "").split(",").map((y) => y.trim()).filter(Boolean);
+    if (!years.includes(year)) years.push(year);
+    s.getRange(r.row, 9, 1, 2).setValues([["'" + years.join(", "), years.length]]);
     if (email) sendCertificate({ name: name, done: Array.from({ length: 66 }, (_, i) => i) }, email, false);
     sendMail({
       to: ADMIN_EMAIL,
@@ -47,7 +53,8 @@ function maybeSendCompletionCertificate(s, r, t) {
       htmlBody: '<p style="font-family:Arial,sans-serif;font-size:16px"><b>' + certEsc(name) + '</b> just checked off all 66 books on the Book by Book website.</p>' +
         '<p style="font-family:Arial,sans-serif;font-size:15px">' + (email
           ? "Their certificate was emailed to " + certEsc(email) + "."
-          : "They don't have an email on file, so no certificate was emailed. They can print it from the My reading page.") + '</p>',
+          : "They don't have an email on file, so no certificate was emailed. They can print it from the My reading page.") + '</p>' +
+        (years.length > 1 ? '<p style="font-family:Arial,sans-serif;font-size:15px">That makes ' + years.length + ' times through the Bible (' + years.join(", ") + ').</p>' : ""),
     });
   } catch (e) { Logger.log(e); }
 }
