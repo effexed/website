@@ -142,7 +142,16 @@ const pad=n=>String(n).padStart(2,"0");
 const planDay=(m,d)=>Math.round((Date.UTC(2025,m,d)-Date.UTC(2025,0,1))/864e5)+1;
 const owFmt=s=>s.split("/").map(x=>x.trim()).filter(Boolean).join(" · ");
 let DAYS=[],OWN={},cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate());
-try{const h=location.hash.match(/^#d-(\d{4})-(\d{2})-(\d{2})$/);if(h)cur=new Date(+h[1],h[2]-1,+h[3]);}catch(e){}
+// Day addresses: effexed.com/daily/12-23-2026 on the website, #12-23-2026 elsewhere (old #d-2026-12-23 links still work)
+const PATHMODE=/\/daily(\/(\d{2}-\d{2}-\d{4})?)?\/?$/.test(location.pathname);
+let urlDated=false;
+function dateFromURL(){
+  let m=location.pathname.match(/\/daily\/(\d{2})-(\d{2})-(\d{4})\/?$/)||location.hash.match(/^#(\d{2})-(\d{2})-(\d{4})$/);
+  if(m)return new Date(+m[3],m[1]-1,+m[2]);
+  m=location.hash.match(/^#d-(\d{4})-(\d{2})-(\d{2})$/);
+  return m?new Date(+m[1],m[2]-1,+m[3]):null;
+}
+try{const u=dateFromURL();if(u&&!isNaN(u)){cur=u;urlDated=true;}}catch(e){}
 
 function verseHTML(x,primary){
   const v=x.v;if(!v)return "";
@@ -235,7 +244,8 @@ function render(){
   $("dateLabel").textContent=cur.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
   const t=new Date();$("badge").innerHTML=(t.getFullYear()===y&&t.getMonth()===m&&t.getDate()===d)?'<span class="badge">Today</span>':"";
   $("picker").value=`${y}-${pad(m+1)}-${pad(d)}`;
-  try{history.replaceState(null,"",`#d-${y}-${pad(m+1)}-${pad(d)}`);}catch(err){}
+  if(urlDated){const tag=`${pad(m+1)}-${pad(d)}-${y}`;
+    try{history.replaceState(null,"",PATHMODE?`/daily/${tag}`:`#${tag}`);}catch(err){}}
   const V=$("verse"),R=$("reading");
   if(leap){R.innerHTML="";V.innerHTML=`<div class="vwrap"><p class="empty serif">There is no reading for February 29. The plan picks up on March 1 with Day 60.</p></div>`;}
   else{
@@ -272,11 +282,11 @@ function fit(){
   els.forEach(x=>size(x,s*vScale));
   $("smaller").disabled=vScale<=.6;$("bigger").disabled=vScale>=2.2;
 }
-function shift(n){cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+n);render();}
+function shift(n){cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+n);urlDated=true;render();}
 $("prev").onclick=()=>shift(-1);
 $("next").onclick=()=>shift(1);
-$("today").onclick=()=>{const t=new Date();cur=new Date(t.getFullYear(),t.getMonth(),t.getDate());render();};
-$("picker").addEventListener("change",ev=>{const v=ev.target.value;if(!v)return;const[y,m,d]=v.split("-").map(Number);cur=new Date(y,m-1,d);render();});
+$("today").onclick=()=>{const t=new Date();cur=new Date(t.getFullYear(),t.getMonth(),t.getDate());urlDated=true;render();};
+$("picker").addEventListener("change",ev=>{const v=ev.target.value;if(!v)return;const[y,m,d]=v.split("-").map(Number);cur=new Date(y,m-1,d);urlDated=true;render();});
 $("bigger").onclick=()=>setUser(1.1);
 $("smaller").onclick=()=>setUser(1/1.1);
 addEventListener("resize",()=>{scaleApp();fit();fitMaps();});
@@ -285,7 +295,7 @@ document.addEventListener("keydown",ev=>{
   if(ev.key==="ArrowLeft")shift(-1);if(ev.key==="ArrowRight")shift(1);
   if(ev.key==="+"||ev.key==="=")setUser(1.1);if(ev.key==="-")setUser(1/1.1);
 });
-addEventListener("hashchange",()=>{const h=location.hash.match(/^#d-(\d{4})-(\d{2})-(\d{2})$/);if(h&&DAYS.length){const n=new Date(+h[1],h[2]-1,+h[3]);if(+n!==+cur){cur=n;render();}}});
+addEventListener("hashchange",()=>{const n=dateFromURL();if(n&&!isNaN(n)&&DAYS.length&&+n!==+cur){cur=n;urlDated=true;render();}});
 scaleApp();
 fetch("data.json").then(r=>r.json()).then(j=>{DAYS=j.days;OWN=j.own;render();fetch("geo.json").then(r=>r.json()).then(g=>{GEO=g;render();}).catch(()=>{});}).catch(()=>{$("dateLabel").textContent="Couldn’t load the reading plan. Refresh to try again.";});
 }
