@@ -408,7 +408,8 @@ const subject = "Book by Book – Free copy request";
       li.appendChild(x); $("sList").appendChild(li);
     });
   };
-  $("sAdd").onclick = () => {
+  // Adds the verse picked in the dropdowns to the list (also done automatically on Send)
+  const addPicked = () => {
     const bk = $("sBook").value, c = $("sCh").value, v1 = $("sV1").value, v2 = $("sV2").value;
     if (!v1) return;
     const ref = `${bk === "Psalms" ? "Psalm" : bk} ${c}:${v1}${v2 ? "–" + v2 : ""}`;
@@ -416,8 +417,10 @@ const subject = "Book by Book – Free copy request";
     drawSugg();
     $("sBook").value = ""; $("sBook").onchange();
   };
+  $("sAdd").onclick = addPicked;
   $("rank").onsubmit = (ev) => {
     ev.preventDefault();
+    addPicked(); // a verse picked but not yet added still counts
     const st = $("fStatus");
     const body = { ...dayInfo, ranked: chosen.map((v) => v.ref), why: $("fWhy").value, other: sugg.join("; "), name: $("fName").value, website: $("fSite").value, elapsed: Date.now() - openedAt };
     if (!body.ranked.length && !body.why.trim() && !body.other) { st.textContent = "Check at least one verse, suggest a verse, or write a note first."; return; }
