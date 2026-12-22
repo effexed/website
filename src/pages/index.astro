@@ -83,6 +83,7 @@ const subject = "Book by Book – Free copy request";
               <label>Through <select id="sV2" disabled><option value="">–</option></select></label>
               <button class="mini add" type="button" id="sAdd" disabled>Add verse</button>
             </div>
+            <blockquote class="verse-preview" id="sText" hidden></blockquote>
             <ul class="chips" id="sList"></ul>
           </fieldset>
           <label class="rank-field">Add any additional notes or comments:
@@ -378,7 +379,24 @@ const subject = "Book by Book – Free copy request";
     opt($("sV2"), v ? nums(v + 1, b[1][c - 1]) : [], v ? "(optional)" : "–");
     $("sV2").disabled = !v || v >= b[1][c - 1];
     $("sAdd").disabled = !v;
+    previewSugg();
   };
+  $("sV2").onchange = () => previewSugg();
+  // Show the ESV text of the verse(s) picked, so people can check it before adding
+  let sReq = 0;
+  function previewSugg() {
+    const bk = $("sBook").value, c = $("sCh").value, v1 = $("sV1").value, v2 = $("sV2").value, box = $("sText"), id = ++sReq;
+    const ref = v1 ? `${bk === "Psalms" ? "Psalm" : bk} ${c}:${v1}${v2 ? "–" + v2 : ""}` : "";
+    box.hidden = !ref; box.textContent = ref ? "Loading…" : "";
+    if (!ref) return;
+    fetch("/api/verse?q=" + encodeURIComponent(ref.replace(/–/g, "-"))).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (id !== sReq) return;
+      box.textContent = "";
+      const t = document.createElement("span"); t.textContent = d && d.text ? d.text.trim() : "We couldn't load the verse text, but you can still add it.";
+      const ci = document.createElement("cite"); ci.textContent = ref + (d && d.text ? " (ESV)" : "");
+      box.append(t, ci);
+    }).catch(() => { if (id === sReq) box.textContent = ref; });
+  }
   const drawSugg = () => {
     $("sList").innerHTML = "";
     sugg.forEach((r, i) => {
