@@ -34,7 +34,11 @@ const subject = "Book by Book – Free copy request";
         <div class="today" id="today" aria-live="polite">
           <div class="today-head">
             <button class="nav-btn" id="tPrev" aria-label="Previous day">‹</button>
-            <div class="today-date"><span id="tLabel">Today</span> <span id="tDate"></span><span class="today-day" id="tDay"></span></div>
+            <div class="today-date"><span id="tLabel">Today</span> <span id="tDate" class="vh"></span>
+              <span class="t-pick">
+                <label class="vh" for="tMonth">Month</label><select id="tMonth"></select>
+                <label class="vh" for="tDayPick">Day</label><select id="tDayPick"></select>
+              </span><span class="today-day" id="tDay"></span></div>
             <button class="nav-btn" id="tNext" aria-label="Next day">›</button>
             <button class="today-btn" id="tToday" hidden>Back to today</button>
           </div>
@@ -204,6 +208,10 @@ const subject = "Book by Book – Free copy request";
     $("tLabel").textContent = isToday ? "Today" : cur.toLocaleDateString(undefined, { weekday: "long" });
     $("tDate").textContent = `· ${MONTHS[m]} ${d}`;
     $("tToday").hidden = isToday;
+    // Month / Day dropdowns follow whatever day is showing
+    const dim = new Date(cur.getFullYear(), m + 1, 0).getDate();
+    if ($("tDayPick").options.length !== dim) $("tDayPick").innerHTML = Array.from({ length: dim }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+    $("tMonth").value = m; $("tDayPick").value = d;
     $("tOw").href = `https://operationworld.org/prayer-calendar/${pad(m + 1)}-${pad(d)}`;
     if (!plan) return;
     if (leap) {
@@ -400,6 +408,12 @@ const subject = "Book by Book – Free copy request";
       .then((r) => { if (!r.ok) throw 0; st.textContent = "Thank you! Your ranking was sent."; })
       .catch(() => { st.textContent = "Sorry, that didn't send. Please try again."; $("fSend").disabled = false; });
   };
+  $("tMonth").innerHTML = MONTHS.map((x, i) => `<option value="${i}">${x}</option>`).join("");
+  $("tMonth").onchange = () => {
+    const m = +$("tMonth").value, dim = new Date(cur.getFullYear(), m + 1, 0).getDate();
+    cur = new Date(cur.getFullYear(), m, Math.min(cur.getDate(), dim)); show();
+  };
+  $("tDayPick").onchange = () => { cur = new Date(cur.getFullYear(), cur.getMonth(), +$("tDayPick").value); show(); };
   const step = (n) => { cur.setDate(cur.getDate() + n); show(); };
   $("tPrev").onclick = () => step(-1);
   $("tNext").onclick = () => step(1);
