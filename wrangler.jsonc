@@ -5,6 +5,10 @@
   // The built site in dist/ is served directly; /api/verse runs worker/index.js
   // Lets Cloudflare build previews of pull requests (npx wrangler preview)
   "previews": {},
+  // Slows down anyone guessing the password at /frame: 10 tries a minute from one address
+  "ratelimits": [
+    { "name": "FRAME_LIMIT", "namespace_id": "7401", "simple": { "limit": 10, "period": 60 } }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"

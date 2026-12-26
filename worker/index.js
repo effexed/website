@@ -1,11 +1,14 @@
 // Serves the website, plus one small endpoint that fetches ESV verse text.
 // The ESV API key is stored as a secret named ESV_API_KEY in Cloudflare (never in this code).
+import { frame } from "./frame.js";
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/verse") return verse(url, env, ctx);
     if (url.pathname === "/api/feedback") return feedback(request, env);
     if (url.pathname === "/api/progress") return progressApi(request, env);
+    if (/^\/frame(\/|$)/.test(url.pathname)) return frame(request, env, ctx);
     // Daily app: effexed.com/daily/12-23-2026 shows the app opened on that day
     const day = url.pathname.match(/^\/daily\/(\d{2}-\d{2}-\d{4})(\/?)$/);
     if (day) {

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1c1612">
+<title>Hearth Frame</title>
+<link rel="icon" href="/frame-icon.png">
+<link rel="apple-touch-icon" href="/frame-icon.png">
+<style nonce="{{nonce}}">
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:#1c1612;color:#f4efe6;font:18px/1.5 system-ui,sans-serif;color-scheme:dark}
+form{width:100%;max-width:380px}
+h1{font:500 2.3rem/1.2 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 24px}
+label{display:block;margin-bottom:6px;color:#e6dfd2}
+input,button{width:100%;font:inherit;border-radius:10px;padding:13px 14px;min-height:50px}
+input{color:#f4efe6;background:#3a2a22;border:1px solid #8b7253}
+button{margin-top:14px;border:0;background:#c4a574;color:#1c1612;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid #f4efe6;outline-offset:2px}
+p{min-height:1.5em;color:#e3b873;margin:14px 0 0}
+</style>
+<form method="post" action="/frame/login">
+  <h1>Hearth Frame</h1>
+  <label for="password">Family password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+  <button>Show the photos</button>
+  <p role="alert">{{message}}</p>
+</form>
+</html>

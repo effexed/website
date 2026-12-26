@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#120e0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hearth Frame">
+<title>Hearth Frame</title>
+<link rel="icon" href="/frame-icon.png">
+<link rel="apple-touch-icon" href="/frame-icon.png">
+<style nonce="{{nonce}}">
+:root{--ink:#1c1612;--walnut:#3a2a22;--wood:#5c4033;--cream:#f4efe6;--dim:#e6dfd2;--amber:#c4a574;color-scheme:dark;--u:min(1vw,1vh)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#120e0c;color:var(--cream);font:17px/1.5 system-ui,sans-serif;overflow:hidden}
+h1,h2,.serif{font-family:"Iowan Old Style",Palatino,"Book Antiqua",Georgia,serif;font-weight:500}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+#wood{position:fixed;inset:0;padding:max(calc(var(--u)*2.8),env(safe-area-inset-top)) max(calc(var(--u)*2.8),env(safe-area-inset-right)) max(calc(var(--u)*2.8),env(safe-area-inset-bottom)) max(calc(var(--u)*2.8),env(safe-area-inset-left));background:linear-gradient(#543b2d,#30211a 45%,#453025 70%,#241913)}
+#stage{position:relative;width:100%;height:100%;overflow:hidden;background:var(--ink);box-shadow:0 0 0 2px #140e0b,0 0 0 5px #5a4032}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease-in-out;background:var(--ink)}
+.slide.on{opacity:1}
+.slide img.photo{width:100%;height:100%;object-fit:contain;display:block}
+.fill .slide img.photo{object-fit:cover}
+#open{position:absolute;inset:0;width:100%;height:100%;background:none;border:0;border-radius:0;z-index:2}
+#open:focus-visible{outline-offset:-6px}
+#heart{position:absolute;right:calc(var(--u)*1);bottom:calc(var(--u)*1);z-index:3;background:none;border:0;padding:14px;line-height:0}
+#heart svg{width:clamp(30px,calc(var(--u)*5.5),56px);height:auto;filter:drop-shadow(0 0 2px #1c1612)}
+#heart path{fill:none;stroke:#f4efe6cc;stroke-width:1.7}
+#heart[aria-pressed=true] path{fill:var(--amber);stroke:var(--cream)}
+.words{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5% 8%;gap:calc(var(--u)*2.4)}
+.words .top{color:var(--amber);font-size:clamp(15px,calc(var(--u)*3.4),36px)}
+.verse{background:linear-gradient(#34261e,var(--ink))}
+.verse blockquote{margin:0;line-height:1.35;white-space:pre-line}
+.verse .ref{color:var(--amber);font-size:clamp(19px,calc(var(--u)*5),54px)}
+.small{color:var(--dim);font-size:clamp(13px,calc(var(--u)*2.6),26px)}
+.pray{background:linear-gradient(#222c36,#161a1f)}
+.pray .name{font-size:clamp(26px,calc(var(--u)*7),76px);line-height:1.15;display:flex;gap:.4em;align-items:center;justify-content:center;flex-wrap:wrap}
+.pray .name img{height:.85em;border-radius:3px}
+.maps{display:flex;gap:calc(var(--u)*2);width:100%;flex:1;min-height:0;max-height:55%}
+.maps svg{flex:1;min-width:0;height:100%;background:#20282e;border-radius:6px}
+.pray a{color:var(--amber);position:relative;z-index:3;font-size:clamp(16px,calc(var(--u)*3.4),34px)}
+.sky{background:linear-gradient(#546270,#929ca3 60%,#bababa)}
+.sky.clear{background:linear-gradient(#2d6096,#7ea2b6 55%,#b99b74)}.sky.rain{background:linear-gradient(#2c3846,#58687a)}
+.sky.snow{background:linear-gradient(#5f7085,#8c9bab)}.sky.storm{background:linear-gradient(#181a28,#3c3e52)}
+.sky::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 10%,#1c1612e0)}
+.sky>*{position:relative;text-shadow:0 1px 6px #0009}
+.temp{font-size:clamp(70px,calc(var(--u)*19),200px);line-height:1}
+.cond{font-size:clamp(24px,calc(var(--u)*6),64px)}
+.panel{position:absolute;inset:0;z-index:5;background:#1c1612f5;overflow:auto;padding:4vh 6vw}
+.panel>div{max-width:620px;margin:auto}
+.panel h1{font-size:clamp(28px,6vmin,48px);margin:0 0 18px;text-align:center}
+#list{display:grid;gap:10px}
+#list button{display:flex;align-items:center;gap:16px;width:100%;min-height:54px;padding:10px 18px;text-align:left;font-size:1.2rem;border-radius:12px;border:2px solid var(--wood);background:#281f19}
+#list button[aria-current=true]{background:var(--walnut);border-color:var(--amber)}
+#list b{color:var(--amber);font-weight:400;min-width:1ch}#list small{margin-left:auto;color:var(--dim)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+.tools button,.go{min-height:46px;padding:9px 18px;border-radius:10px;border:1px solid #8b7253;background:var(--walnut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;border-bottom:1px solid #5c403399}
+.row select,.row input[type=text]{background:var(--walnut);border:1px solid #8b7253;border-radius:8px;padding:9px;max-width:56%}
+.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--amber)}
+#towns{display:grid;gap:8px;margin:10px 0}
+#say{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8%;font-size:clamp(20px,4.5vmin,40px)}
+@media (max-aspect-ratio:1/1){.maps{flex-direction:column}.maps svg{height:auto;width:100%}}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}}
+</style>
+<body>
+<div id="wood"><main id="stage">
+  <div id="say" class="serif" role="status">Getting your photos...</div>
+  <div class="slide" id="s0"></div><div class="slide" id="s1"></div>
+  <button id="open" aria-label="Choose an album"></button>
+  <button id="heart" aria-pressed="false" aria-label="Show this photo more often" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3C5.2 15.3 2.6 12 2.6 8.5 2.6 5.7 4.7 3.7 7.2 3.7c1.9 0 3.7 1.1 4.8 3.1 1.1-2 2.9-3.1 4.8-3.1 2.5 0 4.6 2 4.6 4.8 0 3.5-2.6 6.8-9.4 11.8z"/></svg></button>
+  <section class="panel" id="menu" hidden aria-label="Albums"><div>
+    <h1>Choose an album</h1><div id="list"></div>
+    <div class="tools"><button id="close">Back to the photos</button><button id="full">Full screen</button><button id="gear">Settings</button></div>
+  </div></section>
+  <section class="panel" id="set" hidden aria-label="Settings"><div>
+    <h1>Settings</h1>
+    <form id="form">
+      <label class="row">Each photo stays for <select name="seconds"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option></select></label>
+      <label class="row"><span>Mix up the order<br><small class="small">Photos you heart show 30% more often</small></span><input type="checkbox" name="shuffle"></label>
+      <label class="row">Fill the screen (crops edges)<input type="checkbox" name="fill"></label>
+      <label class="row">Verse of the day<input type="checkbox" name="verse"></label>
+      <label class="row">Today's prayer focus<input type="checkbox" name="prayer"></label>
+      <label class="row">Weather<input type="checkbox" name="weather"></label>
+      <label class="row">Show these after every <select name="every"><option value="5">5 photos</option><option value="10">10 photos</option><option value="15">15 photos</option><option value="25">25 photos</option><option value="50">50 photos</option></select></label>
+      <label class="row"><span>Weather town<br><small class="small" id="town"></small></span><input type="text" id="tq" placeholder="Town or ZIP code" enterkeyhint="search"></label>
+      <div id="towns" role="status"></div>
+    </form>
+    <div class="tools"><button id="done">Done</button></div>
+    <form class="tools" method="post" action="/frame/logout"><button>Sign out on this device</button></form>
+  </div></section>
+</main></div>
+<script nonce="{{nonce}}">
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem("hearth-" + k)) ?? d; } catch { return d; } },
+               set(k, v) { try { localStorage.setItem("hearth-" + k, JSON.stringify(v)); } catch {} } };
+const S = Object.assign({ seconds: 10, shuffle: false, fill: false, verse: true, prayer: true, weather: true, every: 15,
+  album: "all", place: "Loveland, Colorado", lat: 40.3988, lon: -105.0749 }, keep.get("settings", {}));
+let hearts = new Set(keep.get("hearts", [])), albums = [], photos = [], bag = [], queue = [], bad = new Set();
+let current = null, shown = null, since = 0, front = 0, timer, turn = 0, plan, geo, sky = null, skyAt = -1e12;
+
+// ---- what is there
+
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (r.status === 401) { location.reload(); throw new Error("signed out"); }
+  if (!r.ok) throw new Error(url + " " + r.status);
+  return r.json();
+}
+async function loadAlbums() {
+  albums = (await getJSON("/frame/albums")).albums;
+  pick();
+}
+function pick() {
+  const one = albums.find(a => a.id === S.album);
+  photos = [...new Set(one ? one.photos : albums.flatMap(a => a.photos))].filter(id => !bad.has(id));
+  const here = new Set(photos);
+  bag = bag.filter(id => here.has(id));
+}
+async function loadSky() {
+  if (!S.weather || Date.now() - skyAt < 30 * 60e3) return;
+  const q = new URLSearchParams({ latitude: S.lat, longitude: S.lon, timezone: "auto", forecast_days: 1, temperature_unit: "fahrenheit", wind_speed_unit: "mph",
+    current: "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m", daily: "temperature_2m_max,temperature_2m_min" });
+  try { sky = await getJSON("https://api.open-meteo.com/v1/forecast?" + q); skyAt = Date.now(); }
+  catch { if (Date.now() - skyAt > 3 * 3600e3) sky = null; }
+}
+const loadPlan = async () => { try { plan ??= await getJSON("/daily/data.json"); geo ??= await getJSON("/daily/geo.json"); } catch {} };
+
+// ---- what comes next
+
+function planDay() {
+  const d = new Date(), m = d.getMonth(), day = d.getDate();
+  return m === 1 && day === 29 ? null : Math.round((Date.UTC(2025, m, day) - Date.UTC(2025, 0, 1)) / 864e5) + 1;
+}
+function extras() {
+  const out = [], n = planDay(), d = plan && n && plan.days[n - 1];
+  if (S.verse && d) for (const x of [d, ...(d.extra || [])]) if (x.v) out.push({ kind: "verse", v: x.v, reading: d.reading });
+  if (S.prayer && d && geo && String(plan.own[n] || "").trim()) out.push({ kind: "prayer", names: plan.own[n].split("/").map(s => s.trim()).filter(Boolean) });
+  if (S.weather && sky) out.push({ kind: "weather" });
+  return out;
+}
+function deal() {
+  // Every photo once a round, and each hearted one has a 30% chance of a second turn.
+  bag = [...photos, ...photos.filter(id => hearts.has(id) && Math.random() < .3)];
+  const swap = (i, j) => { [bag[i], bag[j]] = [bag[j], bag[i]]; }, any = n => Math.floor(Math.random() * n);
+  for (let i = bag.length - 1; i > 0; i--) swap(i, any(i + 1));
+  if (photos.length > 2) for (let tries = 0; tries < 20; tries++) {
+    const twice = bag.map((id, i) => i).filter(i => bag[i] === (i ? bag[i - 1] : current));
+    if (!twice.length) break;
+    twice.forEach(i => swap(i, any(bag.length)));
+  }
+}
+function next() {
+  if (since >= S.every && !queue.length) { queue = extras(); since = 0; }
+  if (queue.length) return queue.shift();
+  if (S.shuffle) { if (!bag.length) deal(); return { kind: "photo", id: bag.shift() }; }
+  return { kind: "photo", id: photos[(photos.indexOf(current) + 1) % photos.length] };
+}
+
+// ---- drawing
+
+async function draw(slide, box) {
+  box.className = "slide"; box.replaceChildren();
+  if (slide.kind === "photo") {
+    const img = el("img", "photo"); img.alt = "Family photo";
+    const need = Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2);
+    img.src = `/frame/photo/${slide.id}?w=${need <= 1280 ? 1280 : need <= 1920 ? 1920 : 2560}`;
+    await img.decode();
+    box.append(img);
+  } else if (slide.kind === "verse") {
+    const d = new Date(); box.classList.add("words", "verse", "serif");
+    const words = el("blockquote", "", slide.v.t), n = slide.v.t.length;
+    words.style.fontSize = `clamp(16px, calc(var(--u) * ${n < 120 ? 8 : n < 220 ? 6.4 : n < 350 ? 5.2 : 4.1}), 92px)`;
+    box.append(el("div", "top", `Verse of the day · ${MONTHS[d.getMonth()]} ${d.getDate()}`), words, el("div", "ref", slide.v.r),
+      el("div", "small", `Berean Standard Bible · Today's reading: ${slide.reading || ""}`));
+  } else if (slide.kind === "prayer") prayer(slide, box);
+  else weather(box);
+}
+function prayer({ names }, box) {
+  box.classList.add("words", "pray", "serif");
+  const name = el("div", "name");
+  for (const n of names) { const f = geo.countries[n]?.flag; if (f) { const i = el("img"); i.src = `/daily/flags/${f}.svg`; i.alt = ""; name.append(i); } }
+  name.append(names.join(" · "));
+  const maps = el("div", "maps"), keys = names.flatMap(n => geo.countries[n]?.keys || []);
+  if (keys.length) maps.append(map(names, keys, true));
+  maps.append(map(names, keys, false));
+  const d = new Date(), link = el("a", "", "Read today's prayer points on Operation World");
+  link.href = `https://operationworld.org/prayer-calendar/${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}/`;
+  link.target = "_blank"; link.rel = "noopener noreferrer";
+  box.append(el("div", "top", "Pray for"), name, maps, link, el("div", "small", "Prayer calendar: Operation World"));
+}
+const REGIONS = { "Africa": ["Africa"], "The Americas": ["North America", "South America"], "Asia": ["Asia"], "Europe": ["Europe"], "The Pacific": ["Oceania"] };
+function map(names, keys, close) {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), full = 360 * geo.S, hit = new Set(keys);
+  const conts = new Set(names.flatMap(n => REGIONS[n] || [geo.countries[n]?.cont]));
+  let view = [0, geo.top, full, geo.bot - geo.top];
+  if (close) {
+    const boxes = keys.map(k => { const { b, l } = geo.f[k]; return b[2] - b[0] > full / 2 ? [l[0], l[1], l[0], l[1]] : b; });
+    const [x0, y0, x1, y1] = [0, 1, 2, 3].map(i => Math[i < 2 ? "min" : "max"](...boxes.map(b => b[i])));
+    const least = (keys.every(k => geo.f[k].s) ? 20 : 6) * geo.S, w = Math.max(x1 - x0, least) * 1.8, h = Math.max(y1 - y0, least * .6) * 1.8;
+    view = [(x0 + x1 - w) / 2, (y0 + y1 - h) / 2, w, h];
+  }
+  svg.setAttribute("viewBox", view.join(" ")); svg.setAttribute("aria-hidden", "true");
+  const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.append(e); };
+  for (const [k, f] of Object.entries(geo.f).sort(([a], [b]) => hit.has(a) - hit.has(b))) {
+    if (f.d) add("path", { d: f.d, fill: hit.has(k) ? "#de963e" : !close && (names.includes("The World") || conts.has(f.c)) ? "#967042" : "#544e46",
+      stroke: "#20282e", "stroke-width": 1, "vector-effect": "non-scaling-stroke" });
+  }
+  for (const k of keys) if (geo.f[k].s) add("circle", { cx: geo.f[k].l[0], cy: geo.f[k].l[1], r: view[2] / 60, fill: "#de963e", stroke: "#f4efe6", "stroke-width": 2, "vector-effect": "non-scaling-stroke" });
+  return svg;
+}
+function weather(box) {
+  const c = sky.current, code = c.weather_code, r = Math.round;
+  const [scene, label] = code === 0 ? ["clear", "Clear"] : code <= 2 ? ["clear", "Mostly clear"] : code === 45 || code === 48 ? ["fog", "Fog"] : code >= 95 ? ["storm", "Thunderstorm"]
+    : code >= 51 && code <= 67 ? ["rain", "Rain"] : code >= 80 && code <= 82 ? ["rain", "Showers"] : code >= 71 && code <= 77 ? ["snow", "Snow"] : code === 85 || code === 86 ? ["snow", "Snow showers"] : ["cloudy", "Cloudy"];
+  box.classList.add("words", "sky", "serif", scene);
+  box.append(el("div", "top", S.place), el("div", "temp", r(c.temperature_2m) + "°"), el("div", "cond", label),
+    el("div", "small", `Feels like ${r(c.apparent_temperature)}° · High ${r(sky.daily.temperature_2m_max[0])}° · Low ${r(sky.daily.temperature_2m_min[0])}°`),
+    el("div", "small", `Humidity ${r(c.relative_humidity_2m)}% · Wind ${r(c.wind_speed_10m)} mph`));
+}
+const stay = s => (s.kind === "verse" ? Math.max(S.seconds, Math.min(120, 6 + s.v.t.split(/\s+/).length / 2.4)) : s.kind === "prayer" ? Math.max(S.seconds, 15) : S.seconds) * 1000;
+
+// ---- running
+
+const paused = () => !$("menu").hidden || !$("set").hidden;
+async function step() {
+  clearTimeout(timer);
+  const mine = ++turn;
+  if (!photos.length) {
+    say(albums.length ? (S.album === "all" ? "No photos yet." : "No photos in this album yet. Tap to choose another.") : "Getting your photos...");
+    timer = setTimeout(step, 5000);
+    return;
+  }
+  const slide = next(), back = $("s" + (1 - front));
+  try { await draw(slide, back); }
+  catch {
+    if (mine !== turn) return;
+    if (slide.kind === "photo" && navigator.onLine) { bad.add(slide.id); photos = photos.filter(id => id !== slide.id); bag = bag.filter(id => id !== slide.id); }
+    timer = setTimeout(step, 1500);
+    return;
+  }
+  if (mine !== turn) return; // something newer was asked for meanwhile
+  say("");
+  back.classList.add("on"); $("s" + front).classList.remove("on"); front = 1 - front;
+  shown = slide;
+  if (slide.kind === "photo") { current = slide.id; since++; }
+  showHeart();
+  timer = setTimeout(tick, stay(slide));
+}
+function tick() { if (paused() || document.hidden) timer = setTimeout(tick, 1000); else step(); }
+function say(text) {
+  $("say").textContent = text; $("say").hidden = !text;
+  if (text) { $("s0").classList.remove("on"); $("s1").classList.remove("on"); shown = null; showHeart(); }
+}
+function showHeart() {
+  $("heart").hidden = shown?.kind !== "photo";
+  $("heart").setAttribute("aria-pressed", shown?.kind === "photo" && hearts.has(shown.id));
+}
+function toggleHeart() {
+  if (shown?.kind !== "photo") return;
+  hearts.has(shown.id) ? hearts.delete(shown.id) : hearts.add(shown.id);
+  keep.set("hearts", [...hearts]); showHeart();
+}
+const choices = () => [...albums.map((a, i) => [i + 1, a.id, a.title, a.photos.length]), [albums.length + 1, "all", "Everything", null]];
+function openMenu() {
+  if (!albums.length) return;
+  const on = albums.some(a => a.id === S.album) ? S.album : "all";
+  $("list").replaceChildren(...choices().map(([n, id, title, count]) => {
+    const b = el("button"); b.append(el("b", "serif", n), el("span", "serif", title));
+    if (count != null) b.append(el("small", "", count));
+    b.setAttribute("aria-current", id === on); b.onclick = () => choose(id);
+    return b;
+  }));
+  $("menu").hidden = false; $("list").querySelector("[aria-current=true]").focus({ focusVisible: false });
+}
+function choose(id) {
+  S.album = id; keep.set("settings", S); $("menu").hidden = true;
+  current = null; bag = []; queue = []; pick(); step();
+}
+function save() { keep.set("settings", S); document.body.classList.toggle("fill", S.fill); $("town").textContent = S.place; }
+
+$("open").onclick = openMenu;
+$("heart").onclick = toggleHeart;
+$("close").onclick = () => { $("menu").hidden = true; };
+$("gear").onclick = () => {
+  for (const f of $("form").elements) if (f.name) f.type === "checkbox" ? f.checked = S[f.name] : f.value = S[f.name];
+  $("menu").hidden = true; $("set").hidden = false; $("set").scrollTop = 0;
+};
+$("done").onclick = () => { $("set").hidden = true; };
+$("form").onchange = e => {
+  const f = e.target; if (!f.name) return;
+  S[f.name] = f.type === "checkbox" ? f.checked : Number(f.value);
+  bag = []; save(); loadSky();
+};
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("tq").value.trim(); if (q.length < 2) return;
+  $("towns").textContent = "Looking...";
+  try {
+    const found = (await getJSON("https://geocoding-api.open-meteo.com/v1/search?" + new URLSearchParams({ name: q, count: 6, language: "en", format: "json" }))).results || [];
+    $("towns").replaceChildren(...found.map(p => {
+      const place = [p.name, p.admin1 || p.country].filter(Boolean).join(", "), b = el("button", "go", place + (p.country ? ` (${p.country})` : "")); b.type = "button";
+      b.onclick = () => { Object.assign(S, { place, lat: p.latitude, lon: p.longitude }); sky = null; skyAt = -1e12; save(); loadSky(); $("towns").replaceChildren(); $("tq").value = ""; };
+      return b;
+    }));
+    if (!found.length) $("towns").textContent = "No town by that name. Try the nearest bigger one.";
+  } catch { $("towns").textContent = "Can't look up towns right now."; }
+};
+const root = document.documentElement, goFull = root.requestFullscreen || root.webkitRequestFullscreen, isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+$("full").hidden = !goFull;
+const full = () => isFull() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : goFull?.call(root);
+$("full").onclick = () => { full(); $("menu").hidden = true; };
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,select") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const n = choices().find(c => String(c[0]) === e.key);
+  if (e.key === "Escape") { $("menu").hidden = $("set").hidden = true; }
+  else if (!$("set").hidden) return;
+  else if (n) choose(n[1]);
+  else if (e.key === "h") toggleHeart();
+  else if (e.key === "f") full();
+});
+// Keep the screen on while the photos are playing, where the browser allows it.
+let awake;
+const stayAwake = async () => { try { if (!document.hidden && (!awake || awake.released)) awake = await navigator.wakeLock?.request("screen"); } catch {} };
+document.addEventListener("visibilitychange", stayAwake); document.addEventListener("click", stayAwake);
+
+save(); stayAwake(); loadPlan(); loadSky();
+(async function begin() {
+  try { await loadAlbums(); } catch { say("Can't reach your photos right now. Trying again..."); return setTimeout(begin, 8000); }
+  step(); openMenu();
+})();
+setInterval(() => { if (!document.hidden) { loadAlbums().catch(() => {}); loadSky(); loadPlan(); } }, 5 * 60e3);
+</script>
+</body>
+</html>
