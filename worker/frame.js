@@ -3,6 +3,8 @@
 //   FRAME_PASSWORD  the family password
 //   FRAME_FOLDER    link of the Google Drive folder, shared as "Anyone with the link" (Viewer).
 //                   Each folder inside it is an album.
+// And one more to let family add photos (without it, there is no Add photos button):
+//   FRAME_UPLOADER  the address of the folder owner's Google script, a space, and its key
 import page from "./frame.html";
 import loginPage from "./frame-login.html";
 
@@ -26,10 +28,15 @@ export async function frame(request, env, ctx) {
     return inside ? html(page, 200) : html(loginPage, 200, url.searchParams.has("wrong") ? "That password isn't right." : "");
   }
   if (!inside) return json({ error: "Please sign in again." }, 401);
+  if (path === "/frame/add" && request.method === "POST") return add(request, env, url);
   if (request.method !== "GET") return json({ error: "Not found" }, 404);
 
   try {
-    if (path === "/frame/albums") return json(await albums(folder, ctx), 200);
+    if (path === "/frame/albums") {
+      const found = await albums(folder, ctx);
+      // The script only adds to the folders inside the main one.
+      return json({ ...found, add: uploader(env) ? found.albums.map((a) => a.id).filter((id) => id !== folder) : [] }, 200);
+    }
     const id = path.match(/^\/frame\/photo\/([-\w]{20,100})$/)?.[1];
     if (id) return await photo(id, url, folder, ctx);
   } catch (e) {
@@ -154,6 +161,61 @@ async function photo(id, url, folder, ctx) {
     ctx.waitUntil(caches.default.put(at, r.clone()));
   }
   return new Response(r.body, { headers: { ...SAFE, "Content-Type": r.headers.get("Content-Type"), "Cache-Control": "private, max-age=604800" } });
+}
+
+// ---- adding photos
+
+const MOST = 41 * 1024 * 1024; // a 30 MB photo, packed as text
+const NOT_SAVED = "Google Drive didn't take the photo. Try again in a minute.";
+
+function uploader(env) {
+  const [address, key, more] = (env.FRAME_UPLOADER || "").trim().split(/\s+/);
+  return !more && key && /^https:\/\/script\.google\.com\/macros\/s\/[-\w]+\/exec$/.test(address) ? { address, key } : null;
+}
+
+// The photo arrives already packed as base64 text. It is passed along as it comes in, never held or
+// unpacked here, because the site has very little working time for each request.
+async function add(request, env, url) {
+  const script = uploader(env);
+  if (!script) return json({ error: "Adding photos is not set up yet." }, 503);
+  if (!sameSite(request, url)) return json({ error: "Not allowed" }, 403);
+  const size = Number(request.headers.get("Content-Length"));
+  const type = request.headers.get("X-Type") || "", album = request.headers.get("X-Album") || "";
+  if (!request.body || !(size > 0)) return json({ error: "That photo was empty." }, 400);
+  if (size > MOST) return json({ error: "That photo is too big." }, 413);
+  if (!/^image\/(jpeg|png|webp|gif|heic|heif)$/.test(type) || !/^[-\w]{20,100}$/.test(album)) return json({ error: "That photo can't be added." }, 400);
+  if (env.FRAME_ADD_LIMIT) {
+    const { success } = await env.FRAME_ADD_LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") || "unknown" });
+    if (!success) return json({ error: "slow down" }, 429);
+  }
+  let name = "photo";
+  try { name = decodeURIComponent(request.headers.get("X-Name") || "").replace(/[\u0000-\u001f\\/:*?"<>|]/g, " ").trim().slice(0, 120) || name; } catch {}
+
+  const text = new TextEncoder(), before = text.encode('{"data":"');
+  const after = text.encode('",' + JSON.stringify({ key: script.key, album, name, type }).slice(1));
+  const { readable, writable } = new FixedLengthStream(before.length + size + after.length);
+  const send = async () => {
+    const w = writable.getWriter(); await w.write(before); w.releaseLock();
+    await request.body.pipeTo(writable, { preventClose: true });
+    const end = writable.getWriter(); await end.write(after); await end.close();
+  };
+  try {
+    const sending = send().catch((e) => writable.abort(e).catch(() => {}));
+    let r = await fetch(script.address, { method: "POST", body: readable, redirect: "manual", headers: { "Content-Type": "application/json" } });
+    await sending;
+    if (r.status >= 300 && r.status < 400) { // Google hands the answer over at a second address
+      const next = new URL(r.headers.get("Location"));
+      if (next.protocol !== "https:" || next.hostname !== "script.googleusercontent.com") throw new Error("sent to " + next.hostname);
+      r = await fetch(next);
+    }
+    const answer = await r.json();
+    if (answer.id) return json({ id: answer.id }, 200);
+    console.log("frame add:", answer.error);
+    return json({ error: answer.error || NOT_SAVED }, 502);
+  } catch (e) {
+    console.log("frame add:", e.message);
+    return json({ error: NOT_SAVED }, 502);
+  }
 }
 
 // ---- replies
